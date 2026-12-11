@@ -24,6 +24,21 @@ namespace {
         }                                                                    \
     } while (0)
 
+// Thread-per-set RTA kernel.
+// Owns: one thread owns one whole task set and runs the same fixed-point
+//   loop as rta_task() in src/cpu/rta.cpp for each task, in priority order.
+// Reads/writes: reads C, T, D of its set (task-major) and n[set]; writes one
+//   word each to schedulable, first_failing and total_iterations, plus every
+//   task's R and iteration count when full_R is non-null.
+// Divergence: the 32 threads of a warp analyze 32 different sets. They step
+//   through tasks together, but each set's fixed-point loop needs a
+//   different number of iterations, so finished threads sit idle until the
+//   slowest set in the warp is done. The project's software estimate of that
+//   idle share is 0.196 (mean, 16 tasks, U=0.8) in
+//   results/phase10_rta_warp_divergence.csv; the hardware value is not
+//   measured because Nsight Compute counters are blocked.
+// Memory: coalesced. With task-major data, thread s reads index i*num_sets+s,
+//   so neighbouring threads read neighbouring words for the same task i.
 __global__ void rta_thread_per_set_kernel(
     const std::uint32_t* C, const std::uint32_t* T,
     const std::uint32_t* D, const std::uint32_t* n,
@@ -31,6 +46,7 @@ __global__ void rta_thread_per_set_kernel(
     std::uint32_t* first_failing, std::uint32_t* total_iterations,
     std::uint32_t* full_R, std::uint32_t* full_iterations) {
     // 1D grid: each CUDA thread owns one set.
+    // Example with block_size 128: thread 5 of block 2 gets set 2*128+5 = 261.
     const std::uint32_t set = blockIdx.x * blockDim.x + threadIdx.x;
     if (set >= num_sets) {
         return;
@@ -44,6 +60,8 @@ __global__ void rta_thread_per_set_kernel(
     for (std::uint32_t i = 0; i < count && i < MAX_TASKS; ++i) {
         // Task-major layout means task i for set s is at i*num_sets+s.
         // This keeps the fixed-point loop identical to the CPU implementation.
+        // Example with 100 sets: for task 2, thread 5 reads 205 and thread 6
+        // reads 206, so the warp's 32 loads fall in one contiguous run.
         const std::size_t at = static_cast<std::size_t>(i) * num_sets + set;
         const std::uint32_t Ci = C[at];
         const std::uint32_t Di = D[at];
@@ -54,6 +72,8 @@ __global__ void rta_thread_per_set_kernel(
         for (;;) {
             std::uint64_t next = Ci;
             // Add interference from all earlier (higher-priority) tasks.
+            // The bound i is the same for every thread in the warp, so this
+            // inner loop itself does not diverge; the for(;;) around it does.
             for (std::uint32_t j = 0; j < i; ++j) {
                 const std::size_t lower =
                     static_cast<std::size_t>(j) * num_sets + set;
@@ -78,6 +98,8 @@ __global__ void rta_thread_per_set_kernel(
         }
 
         iterations_total += iterations;
+        // Per-task outputs are optional. Writing them costs 2 * MAX_TASKS
+        // words per set, against 3 words for the set-level answers.
         if (full_R != nullptr) {
             full_R[at] = response;
             full_iterations[at] = iterations;
@@ -125,6 +147,13 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
         throw std::invalid_argument("block_size must be positive");
     }
 
+    // Host-side flow: pack into task-major arrays, pin the host buffers,
+    // allocate device buffers, copy in, launch, copy out, then unpack.
+    // Each stage is bracketed by CUDA events so the bench can report copy
+    // and kernel times separately.
+    // The full flag asks for every task's response time and iteration count,
+    // which correctness tests need. Throughput benches pass false and copy
+    // back only the three per-set words.
     TaskMajorSoA layout = to_task_major(batch);
     // The GPU's code is vectorized by set, so allocate one C/T/D value for
     // every (task, set) slot plus small arrays for set-level results.
@@ -159,6 +188,10 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
     std::vector<std::uint32_t> h_full_R(full ? elements : 0);
     std::vector<std::uint32_t> h_full_iters(full ? elements : 0);
 
+    // Why pinned memory: cudaHostRegister locks these pages in RAM so the
+    // GPU's copy engine can DMA straight from them. Pageable memory would
+    // first be staged through a driver buffer. The speed-up is likely, not
+    // measured in isolation here, and registering has its own cost.
     CUDA_CHECK(cudaHostRegister(layout.C.data(),
                                 layout.C.size() * sizeof(std::uint32_t),
                                 cudaHostRegisterDefault));
@@ -198,6 +231,10 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
     CUDA_CHECK(cudaEventCreate(&d2h_start));
     CUDA_CHECK(cudaEventCreate(&d2h_stop));
 
+    // Events are recorded into the GPU's own timeline, so elapsed times
+    // measure the GPU's work rather than CPU wall time. Synchronizing after
+    // each stage keeps the three stages from overlapping, which makes the
+    // split clean but means this path never overlaps copies with compute.
     CUDA_CHECK(cudaEventRecord(h2d_start));
     // Copy the packed inputs from pinned/normal host memory to GPU memory.
     CUDA_CHECK(cudaMemcpy(d_C, layout.C.data(),

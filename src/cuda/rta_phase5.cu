@@ -29,6 +29,26 @@ namespace {
         }                                                                    \
     } while (0)
 
+// Warp-per-set RTA kernel.
+// Owns: one warp owns one task set, and lane i owns task i of that set.
+//   Lanes with i >= n[set] have no task and only join the warp-wide steps.
+// Reads/writes: reads permutation[sorted_set] (when binning), n[set] and the
+//   set's C, T, D in set-major layout. Lane 0 writes schedulable,
+//   first_failing and total_iterations for the set; with full_R non-null each
+//   lane also writes its own task's R and iteration count.
+// Divergence: heavy, and built into the mapping. Lane i sums interference
+//   from i higher-priority tasks, so lane 31 does 31 terms per iteration and
+//   lane 0 does none. Lower-priority tasks likely also need more fixed-point
+//   iterations (more interferers), so the high lanes finish last while the
+//   low lanes wait. The
+//   project's software estimate of the idle share is 0.581 (mean, 16 tasks,
+//   U=0.8) in results/phase10_rta_warp_divergence.csv, against 0.196 for
+//   thread-per-set; the hardware value is not measured (Nsight Compute
+//   counters are blocked).
+// Memory: the first read of C[at] and D[at] is coalesced, since lane i reads
+//   word set*32+i. In the interference loop, every lane still in the loop
+//   reads the same word set*32+j at step j, which the hardware serves as one
+//   broadcast rather than 32 separate loads.
 __global__ void rta_warp_per_set_kernel(
     const std::uint32_t* C, const std::uint32_t* T,
     const std::uint32_t* D, const std::uint32_t* n,
@@ -38,11 +58,18 @@ __global__ void rta_warp_per_set_kernel(
     std::uint32_t* total_iterations,
     std::uint32_t* full_R, std::uint32_t* full_iterations) {
     // Divide all threads by 32: each warp owns exactly one task set.
+    // Example with 256-thread blocks (8 warps): thread 70 of block 1 is global
+    // thread 326, warp 10, lane 6, so it analyzes task 6 of the warp's set.
+    // The early return below leaves as a whole warp (all 32 lanes share the
+    // warp index), so the later __ballot_sync calls still see full warps.
     const std::uint32_t warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32;
     if (warp >= num_sets) {
         return;
     }
     const std::uint32_t lane = threadIdx.x & 31;
+    // With binning, warp w handles the w-th set in sorted order, and
+    // permutation maps that back to the set's real index. Results are written
+    // at the real index, so the caller sees them in the original order.
     const std::uint32_t sorted_set = base_sorted_set + warp;
     const std::uint32_t set =
         permutation != nullptr ? permutation[sorted_set] : sorted_set;
@@ -61,6 +88,8 @@ __global__ void rta_warp_per_set_kernel(
 
         for (;;) {
             std::uint64_t next = C[at];
+            // The bound is the lane number itself, so lane 3 runs this loop 3
+            // times and lane 31 runs it 31 times on every fixed-point pass.
             for (std::uint32_t j = 0; j < lane; ++j) {
                 const std::size_t lower =
                     static_cast<std::size_t>(set) * MAX_TASKS + j;
@@ -91,6 +120,9 @@ __global__ void rta_warp_per_set_kernel(
 
     const std::uint32_t active_mask = __ballot_sync(0xffffffff, lane < count);
     // __ballot_sync builds a 32-bit mask; a set bit means that lane has a task.
+    // Second ballot: each lane votes whether its task missed its deadline.
+    // Example: tasks 2 and 5 fail -> failed_mask = 0b100100. The set is
+    // schedulable exactly when the mask is 0, with no shared-memory traffic.
     const std::uint32_t failed_mask =
         __ballot_sync(active_mask, task_failed != 0);
 
@@ -100,6 +132,8 @@ __global__ void rta_warp_per_set_kernel(
         if (failed_mask == 0) {
             first_failing[set] = INVALID_TASK;
         } else {
+            // Lane order is priority order, so the lowest set bit is the
+            // first failing task (bit 2 in the example above).
             std::uint32_t failing = 0;
             while (((failed_mask >> failing) & 1u) == 0 &&
                    failing < MAX_TASKS) {
@@ -112,6 +146,10 @@ __global__ void rta_warp_per_set_kernel(
     for (int offset = 16; offset > 0; offset >>= 1) {
         // Shuffle-based reduction: lanes exchange iteration counts pairwise,
         // halving the work until lane 0 has the sum.
+        // Offset 16: lane 0 adds lane 16, lane 1 adds lane 17, and so on.
+        // Then offsets 8, 4, 2, 1: after five steps lane 0 holds all 32
+        // counts. Values move register to register, never through memory.
+        // Lanes without a task carry iterations = 0, so they add nothing.
         iterations += __shfl_down_sync(active_mask, iterations, offset);
     }
     if (lane == 0) {
@@ -119,6 +157,9 @@ __global__ void rta_warp_per_set_kernel(
     }
 }
 
+// Why a Thrust sort for binning: sort_by_key is a GPU radix sort for integer
+// keys in one library call. We sort the identity permutation 0..N-1 by the
+// keys, so position k of the result names the set with the k-th smallest key.
 void sort_permutation(const std::vector<std::uint32_t>& keys,
                       std::vector<std::uint32_t>& permutation) {
     const std::size_t count = permutation.size();
@@ -149,8 +190,20 @@ RtaPhase5Result rta_batch_phase5(const Batch& batch,
     std::vector<std::uint32_t> permutation(batch.num_sets);
     std::iota(permutation.begin(), permutation.end(), 0u);
 
+    // Binning puts sets of similar expected cost next to each other, so
+    // neighbouring warps (and warps in the same block) are likely to finish
+    // at similar times. It cannot reduce divergence inside a warp, because
+    // that comes from the lanes of one set. REPORT.md reports that proxy
+    // binning did not improve the measured end-to-end median and that oracle
+    // binning reduced it to about 0.65 million sets/s.
     if (variant != RtaPhase5Variant::WarpNoBin) {
         std::vector<std::uint32_t> keys(batch.num_sets);
+        // Proxy key: task count times 32 plus a utilization bucket of width
+        // 0.05 (floor(U * 20)), all known before any analysis runs. Example:
+        // 16 tasks at U = 0.83 -> 16*32 + 16 = 528.
+        // Oracle key (else branch): the exact iteration total, which needs a
+        // full CPU RTA first. It is a "perfect knowledge" bound for
+        // comparison, not a practical scheduler.
         if (variant == RtaPhase5Variant::WarpProxyBin) {
             for (std::uint32_t s = 0; s < batch.num_sets; ++s) {
                 const double utilization = batch.actual_utilization[s];
@@ -212,7 +265,13 @@ RtaPhase5Result rta_batch_phase5(const Batch& batch,
     cudaStream_t streams_array[2] = {};
     if (streams) {
         // The two streams divide the set-major buffers into two ranges.
-        // Async copies and kernels in each stream can overlap across ranges.
+        // Why two streams: so the second half's copies could overlap the
+        // first half's kernel. In this function, though, h2d_stop is
+        // synchronized after all copies and before any launch, and the host
+        // vectors are not pinned, so copy/kernel overlap is likely small
+        // here (inferred, not profiled). The two kernels can still run
+        // concurrently. REPORT.md reports stream-on and stream-off medians
+        // that were similar (2.46 million sets/s in both cases).
         CUDA_CHECK5(cudaStreamCreate(&streams_array[0]));
         CUDA_CHECK5(cudaStreamCreate(&streams_array[1]));
     }

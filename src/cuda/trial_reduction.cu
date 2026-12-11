@@ -25,6 +25,21 @@ namespace {
     } while (0)
 
 // The original Phase 7 reduction, kept unchanged for comparison.
+// Owns: one thread owns one set and loops over all of that set's trials.
+// Reads/writes: reads trials jobs/misses/events words from
+//   set*trials .. set*trials + trials-1; writes the four per-set totals.
+// Divergence: none to speak of. Every thread loops exactly `trials` times
+//   with no data-dependent branch except the last partial block's guard.
+// Memory: not coalesced when trials is large. At loop step t, thread s reads
+//   s*trials + t, so neighbouring threads are `trials` words apart. Example
+//   with 64 trials: threads 0 and 1 read words 0 and 64, 256 bytes apart, so
+//   the warp's 32 loads likely hit 32 separate memory segments (inferred,
+//   not profiled). With 4 trials they are 16 bytes apart and the warp's
+//   loads stay within a few segments.
+// Measured in results/phase10_sim_reduction_bench.csv (1,000,000 sets,
+//   median): at 64 trials this kernel took 34.14 ms against CUB's 12.94 ms;
+//   at 4 trials it took 0.375 ms against CUB's 12.67 ms. So CUB wins on long
+//   segments and this kernel wins on very short ones.
 __global__ void reduce_trials_kernel(
     const std::uint32_t* trial_jobs,
     const std::uint32_t* trial_misses,
@@ -61,6 +76,11 @@ __global__ void reduce_trials_kernel(
 // CUB path: each trial index is mapped to a 4-field aggregate and the
 // segments are reduced in a single DeviceSegmentedReduce call, so the
 // input is read once, as in the custom kernel.
+// A segment here is one set's trials: set s covers [s*trials, (s+1)*trials).
+// Example with 4 trials: set 2 is trials 8..11. CUB's time is nearly flat in
+// segment length in the CSV above, consistent with it giving each segment a
+// whole block of cooperating threads; that mechanism is inferred, not
+// profiled.
 struct TrialAggregate {
     std::uint32_t jobs;
     std::uint32_t misses;
@@ -80,6 +100,8 @@ struct CombineAggregate {
     }
 };
 
+// Turns trial id k into its aggregate on the fly, so we never build an
+// array of TrialAggregate structs in memory first.
 struct LoadTrial {
     const std::uint32_t* jobs;
     const std::uint32_t* misses;
@@ -146,6 +168,8 @@ cudaError_t cub_reduce(void* d_temp,
                        std::uint32_t trials) {
     // Counting iterators turn integer trial/set ids into the values CUB sees;
     // the combine and scatter stages avoid separate per-field reductions.
+    // begin[s] = s*trials and end[s] = (s+1)*trials, computed on demand, so
+    // no offset array is stored either.
     const TrialInput input(
         cub::CountingInputIterator<std::uint32_t>(0),
         LoadTrial{buffers.trial_jobs, buffers.trial_misses,
@@ -162,6 +186,12 @@ cudaError_t cub_reduce(void* d_temp,
 
 }  // namespace
 
+// CUB's two-call pattern: call Reduce once with d_temp == nullptr and it only
+// writes the scratch size it needs into temp_bytes; allocate that much; then
+// call again with the buffer to do the work. We make the first call here,
+// before the timed region, so cudaMalloc never lands inside a measurement.
+// The CSV records temp_bytes = 1 for this reduction, but the size can change
+// with the CUB version, so we always ask.
 std::size_t trial_reduction_temp_bytes(SimulatorCudaReduction reduction,
                                        std::uint32_t num_sets,
                                        std::uint32_t trials) {

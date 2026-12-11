@@ -28,6 +28,9 @@ namespace {
         }                                                                    \
     } while (0)
 
+// The device helpers below copy the CPU versions in src/sim/simulator.cpp
+// operation for operation, so that with the counter-based RNG a GPU trial
+// produces exactly the same job count, misses and event count as the CPU.
 __device__ double cuda_clamp01(double value) {
     return value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value);
 }
@@ -94,6 +97,11 @@ __device__ void simulate_cuda_trial(
     // This is the device-side mirror of the serial event simulation:
     // arrays track remaining execution, release times, and deadlines locally
     // because every GPU trial needs its own private state.
+    // These four arrays are indexed by runtime values (running, i), so the
+    // compiler likely cannot keep them in registers and places them in
+    // per-thread local memory. 4 arrays * MAX_TASKS * 4 bytes = 512 bytes, which matches
+    // local_bytes_per_thread for both simulator kernels in
+    // results/profiling/phase10_theoretical_occupancy.csv (inferred link).
     std::uint32_t remaining[MAX_TASKS] = {};
     std::uint32_t next_release[MAX_TASKS] = {};
     std::uint32_t deadline[MAX_TASKS] = {};
@@ -122,8 +130,6 @@ __device__ void simulate_cuda_trial(
             if (elapsed >= remaining[running]) {
                 remaining[running] = 0;
             } else {
-                // One warp per set means 32 trials share set/task parameters and
-                // split the trial list among the warp's lanes.
                 remaining[running] -= elapsed;
             }
         }
@@ -159,6 +165,10 @@ __device__ void simulate_cuda_trial(
                 if (mode == 1) {
                     // Counter-based RNG has a deterministic key for set/trial/
                     // task/job. Philox supplies an independent GPU RNG stream.
+                    // Only the counter-based path matches the CPU bit for bit.
+                    // Philox draws in call order from a per-trial stream, so
+                    // it is checked statistically instead: equivalent within
+                    // the margin in results/phase10_rng_equivalence.csv.
                     const double u = rng_mode == 1
                         ? curand_uniform_double(&philox)
                         : rng_uniform(
@@ -214,6 +224,25 @@ __device__ void simulate_cuda_trial(
     }
 }
 
+// Thread-per-trial simulator kernel.
+// Owns: one thread owns one (set, trial) pair and runs the whole event loop
+//   for it. The `trials` consecutive ids starting at k*trials all simulate
+//   the k-th set in sorted (binned) order.
+// Reads/writes: reads its set's C, T, D (set-major), n, the permutation and
+//   the shared quantile table; writes one jobs/misses/events word for its
+//   trial at set*trials + trial.
+// Divergence: every thread runs its own data-dependent event loop. Trials of
+//   one set see different random job times, so they take different branches
+//   (preempt or not, miss or not) and can need different event counts; the
+//   warp runs until its longest trial ends. The event-count proxy in
+//   REPORT.md estimates only 0.094% wasted lane work here, likely because
+//   periodic releases fix most events. Branch-level divergence inside each
+//   event is not measured (Nsight Compute counters are blocked).
+// Memory: with 64 trials, a warp's 32 threads all belong to one set, so they
+//   read the same C/T/D words (a broadcast). The output writes are
+//   coalesced because consecutive threads write consecutive trial slots.
+//   Local-memory arrays are indexed differently per thread, so those
+//   accesses are likely not coalesced (inferred, not profiled).
 __global__ void simulator_thread_trial_kernel(
     const std::uint32_t* C,
     const std::uint32_t* T,
@@ -231,6 +260,7 @@ __global__ void simulator_thread_trial_kernel(
     std::uint32_t* trial_misses,
     std::uint32_t* trial_events) {
     // Thread-per-trial: a global thread id maps to exactly one (set, trial).
+    // Example with 64 trials: id 200 -> sorted_set 3, trial 8.
     std::uint32_t id =
         blockIdx.x * blockDim.x + threadIdx.x;
     std::uint32_t count = num_sets * trials;
@@ -266,6 +296,19 @@ __global__ void simulator_thread_trial_kernel(
     trial_events[trial_id] = events;
 }
 
+// Warp-per-set simulator kernel.
+// Owns: one warp owns one set. Lane l runs trials l, l+32, l+64, ... of that
+//   set. Example with 64 trials: lane 5 runs trials 5 and 37. With fewer
+//   than 32 trials, lanes >= trials have no work at all.
+// Reads/writes: same inputs as thread-per-trial; each lane writes its trials'
+//   outputs at set*trials + trial.
+// Divergence: the same per-trial event-loop divergence as thread-per-trial.
+//   Each lane also runs its trials one after another, so the warp is busy
+//   until the lane whose trials add up to the most events is done. REPORT.md's event-count proxy
+//   is 0.070% wasted lane work for this mapping; hardware values are not
+//   measured.
+// Memory: all 32 lanes read the same set's C/T/D (broadcast). On each pass
+//   of the trial loop, lanes write 32 consecutive trial slots (coalesced).
 __global__ void simulator_warp_set_kernel(
     const std::uint32_t* C,
     const std::uint32_t* T,
@@ -394,6 +437,13 @@ SimulatorCudaOutput simulate_batch_cuda(
     if (binning != SimulatorCudaBinning::None) {
         // Optional binning sorts sets by estimated event count before launch.
         // The permutation lets neighboring warps tend to have similar work.
+        // EventEstimate key: total releases in the horizon, sum of
+        // ceil(horizon / T), known without simulating. The other key runs
+        // trial 0 of every set on the CPU first, which is exact for that
+        // trial but costs CPU time. REPORT.md notes binning reorders the same
+        // work and left the proxy values unchanged in the 64-trial workload.
+        // This path sorts on the CPU with std::sort; the RTA warp kernel in
+        // rta_phase5.cu sorts on the GPU with Thrust.
         std::vector<std::uint32_t> key(batch.num_sets);
         for (std::uint32_t s = 0; s < batch.num_sets; ++s) {
             std::uint32_t max_period = 1;
@@ -499,6 +549,10 @@ SimulatorCudaOutput simulate_batch_cuda(
             d_trial_jobs, d_trial_misses, d_trial_events);
     }
     CUDA_SIM_CHECK(cudaGetLastError());
+    // The simulation kernels leave one row per trial. The reduction turns
+    // the trials of each set into four per-set totals (see
+    // trial_reduction.cu). kernel_ms covers simulation plus reduction;
+    // reduce_ms is the reduction share alone.
     CUDA_SIM_CHECK(cudaEventRecord(reduce_start));
     TrialReductionBuffers reduce_buffers;
     reduce_buffers.trial_jobs = d_trial_jobs;

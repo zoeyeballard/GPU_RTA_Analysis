@@ -7,8 +7,17 @@
 
 namespace gpu_rta {
 
+// Why MAX_TASKS = 32: it equals the warp width, so the warp-per-set kernels
+// can give every task its own lane. It also gives every set a fixed-size slot
+// in the packed arrays, so an index is a multiply and an add, with no
+// per-set offset table.
 constexpr std::uint32_t MAX_TASKS = 32;
+// Marks an empty task slot and "no failing task" in per-set results.
 constexpr std::uint32_t INVALID_TASK = 0xFF;
+
+// C is the worst-case execution time, T the period, D the relative
+// deadline, all in the same integer time unit. original_index remembers the
+// task's position before the generator sorted it by period.
 
 struct Task {
     std::uint32_t C = 1;
@@ -21,6 +30,8 @@ struct TaskSet {
     std::vector<Task> tasks;
 };
 
+// The CPU-friendly form: one std::vector of tasks per set. The GPU paths
+// flatten this into one of the two structure-of-arrays layouts below.
 struct Batch {
     std::uint32_t num_sets = 0;
     std::uint32_t max_tasks = MAX_TASKS;
@@ -31,6 +42,10 @@ struct Batch {
     std::vector<TaskSet> sets;
 };
 
+// Both layouts hold MAX_TASKS slots for every set, and unused slots stay 0
+// (or INVALID_TASK for original_index). They differ only in which index
+// varies fastest in memory. Each field (C, T, D) is its own array, so a
+// kernel that only needs T never pulls C into cache.
 struct TaskMajorSoA {
     std::uint32_t num_sets = 0;
     std::vector<std::uint32_t> C;
@@ -63,6 +78,11 @@ inline TaskMajorSoA to_task_major(const Batch& batch) {
     // Task-major layout makes one task index contiguous across set indices:
     // index = task * num_sets + set. This is useful when a thread-per-set
     // kernel wants adjacent set values for the same task.
+    // Example with 100 sets: task 2 of set 5 is at 2*100 + 5 = 205, and task 2
+    // of set 6 is at 206. When thread s handles set s, the 32 threads of a
+    // warp read 32 neighbouring words, which the hardware can serve as one
+    // wide (coalesced) access. Used by rta_cuda.cu, the streamed session in
+    // rta_gpu_session.cu (with stride = sub-chunk size) and the OpenCL port.
     TaskMajorSoA out;
     out.num_sets = batch.num_sets;
     const std::size_t size = static_cast<std::size_t>(MAX_TASKS) * batch.num_sets;
@@ -88,6 +108,10 @@ inline SetMajorSoA to_set_major(const Batch& batch) {
     // Set-major layout keeps all tasks for one set contiguous:
     // index = set * MAX_TASKS + task. Warp and simulation kernels use this
     // layout because their lanes/threads naturally visit tasks in a set.
+    // Example: task 2 of set 5 is at 5*32 + 2 = 162. In rta_phase5.cu lane i
+    // reads task i, so the warp's 32 lanes read words 160..191, one
+    // contiguous 128-byte run. In simulator_cuda.cu one thread walks all
+    // tasks of its set, so the same layout keeps that thread's reads local.
     SetMajorSoA out;
     out.num_sets = batch.num_sets;
     const std::size_t size = static_cast<std::size_t>(MAX_TASKS) * batch.num_sets;

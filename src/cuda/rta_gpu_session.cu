@@ -25,6 +25,10 @@ namespace {
         }                                                                    \
     } while (0)
 
+// Why pinned memory: cudaMallocHost returns page-locked memory that the copy
+// engine can DMA from directly, which cudaMemcpyAsync needs in order to be
+// truly asynchronous. Pinning is slow, so the session pins once at
+// construction and reuses the buffers for every run.
 template <typename T>
 T* host_alloc(std::size_t count) {
     void* p = nullptr;
@@ -138,6 +142,12 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
     const std::uint32_t piece_size = (total + pieces - 1) / pieces;
     // A sub-chunk is a small batch. Multiple sub-chunks can be in flight:
     // one packing on the CPU while earlier sub-chunks copy or execute.
+    // Why two streams (the default config): sub-chunk k goes to stream
+    // k % streams, so with 4 sub-chunks streams alternate 0,1,0,1 and the
+    // copies of one sub-chunk can overlap the kernel of the previous one.
+    // Measured overlap was small: copies overlapped kernels for 0.6% of copy
+    // time at f = 0, because the GPU was mostly waiting for packing
+    // (REPORT.md, results/profiling/phase10_nsys_overlap.csv).
     std::vector<std::uint32_t> piece_begin, piece_count;
 
     for (std::uint32_t k = 0; k * piece_size < total; ++k) {
@@ -155,6 +165,9 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
         // Reuse the session's pinned host staging buffers, then pack this
         // sub-chunk as task-major so the existing CUDA kernel can find set j.
         // Pack task-major with stride `count`; only `rows` rows are used.
+        // Example: 12,500 sets of 16 tasks -> rows = 16, task i of set j sits
+        // at base + i*12500 + j, and we copy 16 rows instead of MAX_TASKS,
+        // half the bytes. This packing loop is the CPU work the GPU waits on.
         for (std::uint32_t j = 0; j < count; ++j) {
             const TaskSet& set = batch.sets[begin + lo + j];
             const std::uint32_t n = std::min<std::uint32_t>(
@@ -224,6 +237,9 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
         CUDA_SESSION_CHECK(cudaStreamSynchronize(stream));
     }
 
+    // The per-stage times below are summed over sub-chunks. When sub-chunks
+    // overlap, these sums can exceed the run's wall time, so they measure
+    // GPU work per stage, not elapsed time.
     for (std::size_t k = 0; k < piece_begin.size(); ++k) {
         cudaEvent_t* ev = &s.events[4 * k];
         float h2d = 0.0f, kernel = 0.0f, d2h = 0.0f;

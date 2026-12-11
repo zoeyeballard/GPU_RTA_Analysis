@@ -13,12 +13,15 @@ namespace gpu_rta {
 
 namespace {
 
+// rng_key purpose for job execution times; 1-3 are used by the generator.
 constexpr std::uint32_t PURPOSE_JOB_TIME = 4;
 
 double clamp01(double value) {
     return std::max(0.0, std::min(1.0, value));
 }
 
+// Tasks are stored in priority order, so the first task with work left is
+// the one fixed-priority scheduling runs.
 std::uint32_t highest_ready(const std::array<std::uint32_t, MAX_TASKS>& remaining,
                             std::uint32_t count) {
     for (std::uint32_t i = 0; i < count; ++i) {
@@ -44,6 +47,12 @@ std::uint32_t earliest_deadline(
 
 }  // namespace
 
+// A quantile table describes an execution-time distribution as QUANTILE_COUNT
+// evenly spaced quantiles of "actual time / WCET". Entry k is the fraction
+// below which k/(QUANTILE_COUNT-1) of jobs fall. Sampling a uniform u and
+// reading the table at u is inverse-CDF sampling, and the same flat array
+// works for every distribution on both CPU and GPU.
+// Uniform model: fractions spread evenly from beta up to 1.
 QuantileTable make_uniform_table(double beta) {
     if (!(beta >= 0.0 && beta < 1.0)) {
         throw std::invalid_argument("uniform beta must be in [0,1)");
@@ -62,6 +71,10 @@ QuantileTable make_lognormal_table(double mean, double sigma) {
         throw std::invalid_argument("invalid lognormal parameters");
     }
     QuantileTable table;
+    // Lognormal model. Choosing mu = ln(mean) - sigma^2/2 makes the
+    // distribution's mean equal `mean`. z is the standard-normal quantile for
+    // u, from the Abramowitz-Stegun rational approximation below, and the
+    // fraction is capped at 1 because a job never runs longer than its WCET.
     const double mu = std::log(mean) - 0.5 * sigma * sigma;
     constexpr double pi = 3.14159265358979323846;
     for (std::uint32_t i = 0; i < QUANTILE_COUNT; ++i) {
@@ -94,6 +107,9 @@ QuantileTable make_lognormal_table(double mean, double sigma) {
     return table;
 }
 
+// Empirical model: read measured latencies (first CSV column), scale them so
+// the largest sample is the WCET (fraction 1), sort them, and read off the
+// table quantiles by linear interpolation between neighbouring samples.
 QuantileTable load_empirical_table(const char* csv_path) {
     std::ifstream input(csv_path);
     if (!input) {
@@ -141,6 +157,8 @@ QuantileTable load_empirical_table(const char* csv_path) {
     return table;
 }
 
+// Stand-in for the empirical model while no measured latency file exists
+// (see OUTSTANDING.md item 7): a straight line from 0.35 to 1.0 of WCET.
 QuantileTable make_synthetic_empirical_table() {
     QuantileTable table;
     for (std::uint32_t i = 0; i < QUANTILE_COUNT; ++i) {
@@ -153,6 +171,8 @@ QuantileTable make_synthetic_empirical_table() {
     return table;
 }
 
+// Example with QUANTILE_COUNT = 1025: u = 0.3 gives position 0.3 * 1024 =
+// 307.2, so we return 0.8 * fraction[307] + 0.2 * fraction[308].
 double sample_quantile(const QuantileTable& table, double u) {
     const double clamped = clamp01(u);
     const double position =
@@ -166,6 +186,8 @@ double sample_quantile(const QuantileTable& table, double u) {
            table.fraction[upper] * blend;
 }
 
+// Turns the sampled fraction into whole time units, at least 1 and at most
+// the WCET, so a job never takes zero time and never exceeds its bound.
 std::uint32_t quantile_to_actual_time(
     const QuantileTable& table, double u, std::uint32_t wcet) {
     const double fraction = sample_quantile(table, u);
@@ -182,6 +204,11 @@ TrialResult simulate_trial(const TaskSet& set,
                            const SimulationConfig& config,
                            const QuantileTable& table,
                            std::uint32_t horizon) {
+    // A discrete-event simulation of one trial of one set under preemptive
+    // fixed priority. remaining[i] is the work left in task i's current job
+    // (0 = no pending job), next_release[i] its next release time, and
+    // deadline[i] the absolute deadline of its pending job. Each pass of the
+    // loop below handles one event time.
     // 1. Initialize private per-trial state.
     TrialResult result;
     std::array<std::uint32_t, MAX_TASKS> remaining{};
@@ -201,7 +228,8 @@ TrialResult simulate_trial(const TaskSet& set,
     std::uint32_t job_id[MAX_TASKS] = {};
 
     for (;;) {
-        // 2. Advance the running job by the elapsed event-time interval.
+        // 2. Advance the running job by the elapsed event-time interval, and
+        //    retire it if its completion time is now.
         ++result.event_count;
 
         if (running != INVALID_TASK && time > previous_time) {
@@ -229,6 +257,8 @@ TrialResult simulate_trial(const TaskSet& set,
         const std::uint32_t deadline_event =
             earliest_deadline(remaining, deadline, set.tasks.size());
         // 3. Before accepting releases, remove jobs that have reached deadline.
+        //    A job still unfinished at its deadline counts as one miss and is
+        //    aborted, so a late job never delays the next one.
         if (deadline_event <= time) {
             for (std::uint32_t i = 0; i < set.tasks.size(); ++i) {
                 if (remaining[i] != 0 && deadline[i] <= time) {
@@ -255,6 +285,9 @@ TrialResult simulate_trial(const TaskSet& set,
                     actual = quantile_to_actual_time(
                         table, u, set.tasks[i].C);
                 }
+                // With D <= T (every generator mode), the previous job's
+                // deadline is at or before this release, so step 3 has
+                // already retired or aborted it and remaining[i] is 0 here.
                 if (remaining[i] == 0) {
                     remaining[i] = actual;
                     deadline[i] =
@@ -290,6 +323,10 @@ TrialResult simulate_trial(const TaskSet& set,
 
         std::uint32_t next = horizon;
         // 6. Jump to the next relevant event instead of ticking each time unit.
+        //    Nothing can change between events, so the next one is the
+        //    earliest of: any release, the running job's completion, or any
+        //    pending deadline. Example: releases at 10 and 12, completion at
+        //    7, deadline at 9 -> next = 7.
         for (std::uint32_t i = 0; i < set.tasks.size(); ++i) {
             if (next_release[i] < next) {
                 next = next_release[i];
@@ -322,6 +359,8 @@ SetSimulationResult simulate_set(const TaskSet& set,
     for (const Task& task : set.tasks) {
         max_period = std::max(max_period, task.T);
     }
+    // The simulated window is horizon_factor longest periods, so even the
+    // slowest task releases horizon_factor jobs per trial.
     const std::uint64_t horizon64 =
         static_cast<std::uint64_t>(config.horizon_factor) * max_period;
     const std::uint32_t horizon =

@@ -26,6 +26,10 @@ double since_ms(Clock::time_point start) {
 
 }  // namespace
 
+// The CPU half of the hybrid: the same per-set analysis as rta_set(), for
+// sets [begin, end) only, writing straight into the shared compact result
+// arrays. The GPU thread writes [0, begin) of the same arrays at the same
+// time, which is safe because the two ranges never overlap.
 void rta_range_openmp(const Batch& batch, std::uint32_t begin,
                       std::uint32_t end, int threads, bool full,
                       RtaCompactResults& out) {
@@ -93,10 +97,25 @@ HybridRtaTiming HybridRtaSession::run(const Batch& batch, double cpu_fraction,
     timing.gpu_sets = batch.num_sets - timing.cpu_sets;
     const std::uint32_t split = timing.gpu_sets;
     // GPU sets occupy [0, split). CPU sets follow at [split, num_sets).
+    // cpu_fraction f is the share of the batch the CPU takes. Example with
+    // 50,000 sets and f = 0.1: the GPU gets sets 0..44,999 and OpenMP gets
+    // 45,000..49,999. f = 0 is GPU-only and f = 1 is CPU-only.
+    // Why GPU-only still won: REPORT.md reports the best f was 0.0 in every
+    // configuration at 10 million sets (642.5 ms with OMP_WAIT_POLICY=passive
+    // and 12 threads, against 801.3 ms at f = 0.1; results/phase_hybrid_rta.csv).
+    // The GPU path is limited by host packing on its driver thread, not by
+    // the GPU: at f = 0 the GPU was busy 58% of the window and packing took
+    // 51.8 ms, and at f = 0.1 packing rose to 62.1 ms while OpenMP threads
+    // competed for the CPU (results/profiling/phase10_nsys_overlap.csv).
 
     std::exception_ptr gpu_error;
     std::thread gpu_thread;
     if (timing.gpu_sets != 0) {
+        // Why a separate thread: the GPU share needs a CPU thread of its own
+        // to pack sub-chunks and issue CUDA calls while the OpenMP team works.
+        // Idle OpenMP threads under the default wait policy spin, and
+        // REPORT.md reports that this spinning slowed the driver thread even
+        // at f = 0.
         gpu_thread = std::thread([&] {
             try {
                 nvtxRangePushA("gpu_share");

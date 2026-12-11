@@ -8,6 +8,12 @@ namespace gpu_rta {
 RtaTaskResult rta_task(const std::vector<Task>& tasks, std::uint32_t task_index) {
     // Fixed-point RTA starts with the task's own execution time. It then
     // repeatedly adds higher-priority interference until the answer repeats.
+    // The recurrence is R_next = C_i + sum over j < i of ceil(R / T_j) * C_j.
+    // Example: task 1 has C=2, task 0 has C=1, T=4. R=2 -> 2+ceil(2/4)*1 = 3
+    // -> 2+ceil(3/4)*1 = 3, the same, so R = 3 after two iterations.
+    // R never decreases, so the loop ends: either R repeats (task meets its
+    // deadline with response time R) or R passes D (task misses; we stop
+    // early because a larger R cannot bring it back under D).
     if (task_index >= tasks.size() || task_index >= MAX_TASKS) {
         throw std::invalid_argument("invalid task index");
     }
@@ -34,6 +40,11 @@ RtaTaskResult rta_task(const std::vector<Task>& tasks, std::uint32_t task_index)
             next += contribution;
         }
 
+        // The iteration count is the cost of this task's analysis. It is kept
+        // because it drives the GPU work: rta_phase5.cu sorts sets by the
+        // total for "oracle" binning, the Phase 10 bench turns per-task
+        // counts into the wasted-lane estimate, and the tests compare it
+        // between CPU and GPU as a strict equality check.
         ++iterations;
         if (next > std::numeric_limits<std::uint32_t>::max()) {
             throw std::overflow_error("RTA response time exceeds uint32_t");
@@ -56,6 +67,9 @@ RtaTaskResult rta_task(const std::vector<Task>& tasks, std::uint32_t task_index)
     }
 }
 
+// A set is schedulable only if every task meets its deadline. We still
+// analyze all tasks after the first failure so the per-task results and the
+// iteration total match what the GPU kernels compute.
 RtaSetResult rta_set(const TaskSet& set) {
     RtaSetResult result;
     result.tasks.reserve(set.tasks.size());
