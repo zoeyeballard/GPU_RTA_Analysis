@@ -1,0 +1,105 @@
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 22006
+phase11_rta_pro;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 19911
+phase11_rta_pro;__GI___clone3;__memset_avx2_unaligned_erms;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 27385
+phase11_rta_pro;__GI___clone3;__memset_avx2_unaligned_erms;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 20195
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0] 13849566976
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0] 3708149061
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown] 720
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33779752
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown] 33767223
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown] 432
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown] 33782865
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33817455
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];__ieee754_log_fma 102561494
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch 61253293
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__ieee754_pow_fma;exp_inline;top12;asuint64 3430427
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;exp@@GLIBC_2.29 6817559
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;exp@@GLIBC_2.29;__libc_malloc2;_int_malloc;[unknown] 3480253
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 26439
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown] 23141
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;arena_for_chunk 47309792
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;arena_get2;arena_get2;_int_new_arena;alloc_new_heap;mmap;__GI___mmap64;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 30379
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;pow@@GLIBC_2.29 6310693
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;void std::__insertion_sort<__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch 3260053
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp 169026370
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set 1922413451
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task 188694630965
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown] 134969958
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown] 33792919
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown] 1296
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown] 33795192
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown] 33475978
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 40119876
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33581124
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 201241696
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 168501267
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 102112579
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33809892
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33246481
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 30980142
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;malloc 168146755
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new 135150305
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2 205363070
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33652724
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33743541
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc 638221544
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;alloc_perturb 67226543
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33831494
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33305
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;_int_malloc 32874599
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_task 134910248
+phase11_rta_pro;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;operator new 33808035
+phase11_rta_pro;__GI___clone3;start_thread;[unknown];[unknown];[unknown] 20239
+phase11_rta_pro;__GI___clone3;start_thread;rseq_register_current_thread;RSEQ_SELF;name_stack_maps;snprintf;__vsnprintf_internal;__printf_buffer_snprintf_done;__printf_buffer;__printf_buffer_write 18968
+phase11_rta_pro;__GI___clone3;start_thread;rseq_register_current_thread;RSEQ_SELF;name_stack_maps;snprintf;__vsnprintf_internal;__printf_buffer_snprintf_done;__printf_buffer_write 19469
+phase11_rta_pro;__GI___clone3;start_thread;rseq_register_current_thread;RSEQ_SELF;name_stack_maps;snprintf;__vsnprintf_internal;__printf_buffer_snprintf_done;_itoa_word 39608
+phase11_rta_pro;__GI___clone3;start_thread;rseq_register_current_thread;RSEQ_SELF;snprintf;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 27426
+phase11_rta_pro;_dl_start_user;_dl_start;_dl_start_final;_dl_sysdep_start;dl_main;munmap;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4500764
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main 101255967
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;cfree@GLIBC_2.2.5 135876278
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::Batch::~Batch;_int_free_chunk 33501211
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;__libc_calloc2;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;_dl_allocate_tls;__GI__dl_allocate_tls_init;__libc_calloc2;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;setup_stack_prot;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown] 20084
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown] 432
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown] 144
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown] 2016
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 1152
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp 168918375
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp 33750052
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set 236218444
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task 17670911443
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33751483
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33912446
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[libgomp.so.1.0.0];[libgomp.so.1.0.0] 337440499
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown] 33705352
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector;_int_free_chunk 403658384
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector;_int_free_chunk;_int_free_maybe_trim 202581962
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector;_int_free_chunk;_int_free_maybe_trim;heap_trim 33692394
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector;_int_free_chunk;_int_free_merge_chunk 67662340
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector;_int_free_chunk;_int_free_merge_chunk;_int_free_create_chunk 134442919
+phase11_rta_pro;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector;_int_free_merge_chunk 33741417

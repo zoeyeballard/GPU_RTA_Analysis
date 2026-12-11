@@ -1,0 +1,9 @@
+Start (ns),End (ns),Duration (ns),DurChild (ns),DurNonChild (ns),Name,PID,TID,Lvl,NumChild,RangeId,ParentId,RangeStack,NameTree
+502557977,502600457,42480,0,42480,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,2,,:2,CCCL:cub::DeviceSegmentedReduce::Reduce
+1151359610,1151375440,15830,0,15830,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,3,,:3,CCCL:cub::DeviceSegmentedReduce::Reduce
+1189879873,1189891113,11240,0,11240,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,4,,:4,CCCL:cub::DeviceSegmentedReduce::Reduce
+1313244320,1313258930,14610,0,14610,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,5,,:5,CCCL:cub::DeviceSegmentedReduce::Reduce
+1361105694,1361116344,10650,0,10650,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,6,,:6,CCCL:cub::DeviceSegmentedReduce::Reduce
+1391513627,1391524727,11100,0,11100,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,7,,:7,CCCL:cub::DeviceSegmentedReduce::Reduce
+1497614606,1497630976,16370,0,16370,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,8,,:8,CCCL:cub::DeviceSegmentedReduce::Reduce
+1594556714,1594567594,10880,0,10880,CCCL:cub::DeviceSegmentedReduce::Reduce,788287,788287,0,0,9,,:9,CCCL:cub::DeviceSegmentedReduce::Reduce

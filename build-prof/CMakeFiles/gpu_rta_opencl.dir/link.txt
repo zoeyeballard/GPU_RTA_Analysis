@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_opencl.a CMakeFiles/gpu_rta_opencl.dir/src/opencl/rta_opencl.cpp.o
+/usr/bin/ranlib libgpu_rta_opencl.a

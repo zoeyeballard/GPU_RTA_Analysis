@@ -1,0 +1,1703 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1200" height="510" onload="init(evt)" viewBox="0 0 1200 510" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1200.0" height="510.0" fill="url(#background)"  />
+<text id="title" x="600.00" y="24" >Phase 10 OpenMP RTA CPU flame graph</text>
+<text id="subtitle" x="600.00" y="48" >perf record -F 99 -g, frame-pointer build; 1M sets x 16 tasks x 5 repeats</text>
+<text id="details" x="10.00" y="493" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1090.00" y="24" >Search</text>
+<text id="ignorecase" x="1174.00" y="24" >ic</text>
+<text id="matched" x="1090.00" y="493" > </text>
+<g id="frames">
+<g >
+<title>GOMP_parallel (594,721,791 samples, 0.61%)</title><rect x="1093.2" y="333" width="7.1" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="1096.18" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (141,574,258 samples, 0.14%)</title><rect x="1188.3" y="221" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.30" y="231.5" ></text>
+</g>
+<g >
+<title>__log_finite@GLIBC_2.15@plt (33,862,655 samples, 0.03%)</title><rect x="48.7" y="381" width="0.4" height="15.0" fill="rgb(244,179,42)" rx="2" ry="2" />
+<text  x="51.66" y="391.5" ></text>
+</g>
+<g >
+<title>[unknown] (69,526,897 samples, 0.07%)</title><rect x="105.3" y="141" width="0.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="108.32" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (607,058,843 samples, 0.62%)</title><rect x="1072.9" y="205" width="7.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1075.87" y="215.5" ></text>
+</g>
+<g >
+<title>GOMP_parallel (7,067,278,829 samples, 7.20%)</title><rect x="1100.8" y="333" width="85.0" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="1103.82" y="343.5" >GOMP_paral..</text>
+</g>
+<g >
+<title>[unknown] (763,946,568 samples, 0.78%)</title><rect x="97.0" y="237" width="9.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="99.97" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="269" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="269" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (135,581,598 samples, 0.14%)</title><rect x="1061.9" y="125" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1064.91" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (8,628,242 samples, 0.01%)</title><rect x="106.7" y="301" width="0.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="109.69" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (347,187,300 samples, 0.35%)</title><rect x="1059.4" y="189" width="4.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1062.36" y="199.5" ></text>
+</g>
+<g >
+<title>__madvise (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="317" width="2.1" height="15.0" fill="rgb(223,85,20)" rx="2" ry="2" />
+<text  x="1094.14" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,679,133 samples, 0.07%)</title><rect x="1055.3" y="141" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1058.34" y="151.5" ></text>
+</g>
+<g >
+<title>__munmap (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="349" width="0.8" height="15.0" fill="rgb(211,29,7)" rx="2" ry="2" />
+<text  x="1086.42" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="141" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="141" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="237" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="237" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (407,878,837 samples, 0.42%)</title><rect x="107.6" y="269" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="110.60" y="279.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_batch_openmp (7,035,519,554 samples, 7.17%)</title><rect x="1100.8" y="317" width="84.6" height="15.0" fill="rgb(252,216,51)" rx="2" ry="2" />
+<text  x="1103.82" y="327.5" >gpu_rta::..</text>
+</g>
+<g >
+<title>[unknown] (381,016,508 samples, 0.39%)</title><rect x="1059.0" y="253" width="4.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1061.96" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (334,278,801 samples, 0.34%)</title><rect x="1052.1" y="237" width="4.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1055.10" y="247.5" ></text>
+</g>
+<g >
+<title>cfree@GLIBC_2.2.5 (33,898,112 samples, 0.03%)</title><rect x="51.1" y="381" width="0.4" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="54.10" y="391.5" ></text>
+</g>
+<g >
+<title>main (8,864,380,672 samples, 9.03%)</title><rect x="1083.4" y="365" width="106.6" height="15.0" fill="rgb(243,179,42)" rx="2" ry="2" />
+<text  x="1086.42" y="375.5" >main</text>
+</g>
+<g >
+<title>gpu_rta::rta_set (31,759,275 samples, 0.03%)</title><rect x="1185.4" y="317" width="0.4" height="15.0" fill="rgb(222,81,19)" rx="2" ry="2" />
+<text  x="1188.41" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (214,853,943 samples, 0.22%)</title><rect x="1187.4" y="301" width="2.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1190.42" y="311.5" ></text>
+</g>
+<g >
+<title>void std::__insertion_sort&lt;__gnu_cxx::__normal_iterator&lt;gpu_rta::Task*, std::vector&lt;gpu_rta::Task, std::allocator&lt;gpu_rta::Task&gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;gpu_rta::generate_batch (549,017,067 samples, 0.56%)</title><rect x="112.5" y="365" width="6.6" height="15.0" fill="rgb(230,115,27)" rx="2" ry="2" />
+<text  x="115.51" y="375.5" ></text>
+</g>
+<g >
+<title>__memmove_avx_unaligned_erms (101,556,569 samples, 0.10%)</title><rect x="93.7" y="365" width="1.2" height="15.0" fill="rgb(205,0,0)" rx="2" ry="2" />
+<text  x="96.72" y="375.5" ></text>
+</g>
+<g >
+<title>log_inline (87,541,604 samples, 0.09%)</title><rect x="1097.6" y="285" width="1.1" height="15.0" fill="rgb(241,169,40)" rx="2" ry="2" />
+<text  x="1100.64" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="285" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="317" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (266,760,206 samples, 0.27%)</title><rect x="1052.9" y="189" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1055.91" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="125" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="135.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_task (67,580,508 samples, 0.07%)</title><rect x="1080.2" y="365" width="0.8" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="1083.17" y="375.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="125" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="189" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,670,432 samples, 0.10%)</title><rect x="1062.3" y="61" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1065.31" y="71.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="189" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="199.5" ></text>
+</g>
+<g >
+<title>top12 (30,634,250 samples, 0.03%)</title><rect x="87.6" y="333" width="0.4" height="15.0" fill="rgb(234,133,32)" rx="2" ry="2" />
+<text  x="90.63" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (435,782,922 samples, 0.44%)</title><rect x="1050.9" y="333" width="5.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1053.88" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (180,955,621 samples, 0.18%)</title><rect x="1187.8" y="285" width="2.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1190.82" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="269" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="269" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="269" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="317" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="327.5" ></text>
+</g>
+<g >
+<title>gpu_rta::generate_batch (5,622,554,951 samples, 5.73%)</title><rect x="51.5" y="381" width="67.6" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="54.51" y="391.5" >gpu_rta..</text>
+</g>
+<g >
+<title>gpu_rta::rta_set (7,004,559,462 samples, 7.14%)</title><rect x="1101.2" y="301" width="84.2" height="15.0" fill="rgb(222,81,19)" rx="2" ry="2" />
+<text  x="1104.19" y="311.5" >gpu_rta::..</text>
+</g>
+<g >
+<title>[unknown] (797,085,861 samples, 0.81%)</title><rect x="96.6" y="253" width="9.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="99.57" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="301" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="311.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_batch_openmp (7,417,416,311 samples, 7.56%)</title><rect x="1100.8" y="349" width="89.2" height="15.0" fill="rgb(252,216,51)" rx="2" ry="2" />
+<text  x="1103.82" y="359.5" >gpu_rta::r..</text>
+</g>
+<g >
+<title>[unknown] (33,910,743 samples, 0.03%)</title><rect x="105.7" y="125" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="108.74" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (238,420,830 samples, 0.24%)</title><rect x="103.3" y="189" width="2.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="106.29" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="205" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="269" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="279.5" ></text>
+</g>
+<g >
+<title>__libc_malloc2 (1,393,353,834 samples, 1.42%)</title><rect x="95.8" y="349" width="16.7" height="15.0" fill="rgb(218,61,14)" rx="2" ry="2" />
+<text  x="98.75" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="349" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="359.5" ></text>
+</g>
+<g >
+<title>all (98,141,665,427 samples, 100%)</title><rect x="10.0" y="461" width="1180.0" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="13.00" y="471.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (89,140,175,074 samples, 90.83%)</title><rect x="10.0" y="397" width="1071.8" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="13.00" y="407.5" >[libgomp.so.1.0.0]</text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="333" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (8,628,242 samples, 0.01%)</title><rect x="106.7" y="285" width="0.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="109.69" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,502,370 samples, 0.17%)</title><rect x="1061.5" y="141" width="2.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1064.50" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (401,987,898 samples, 0.41%)</title><rect x="1051.3" y="317" width="4.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1054.28" y="327.5" ></text>
+</g>
+<g >
+<title>__round (31,662,623 samples, 0.03%)</title><rect x="1094.0" y="317" width="0.4" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="1096.99" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (337,017,364 samples, 0.34%)</title><rect x="1076.1" y="157" width="4.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1079.12" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (334,279,233 samples, 0.34%)</title><rect x="1052.1" y="253" width="4.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1055.10" y="263.5" ></text>
+</g>
+<g >
+<title>__GI___clone3 (89,140,255,446 samples, 90.83%)</title><rect x="10.0" y="429" width="1071.8" height="15.0" fill="rgb(218,60,14)" rx="2" ry="2" />
+<text  x="13.00" y="439.5" >__GI___clone3</text>
+</g>
+<g >
+<title>[unknown] (381,016,508 samples, 0.39%)</title><rect x="1059.0" y="237" width="4.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1061.96" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (202,714,020 samples, 0.21%)</title><rect x="1077.7" y="109" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1080.73" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="253" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (438,472,425 samples, 0.45%)</title><rect x="1074.9" y="173" width="5.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1077.90" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="237" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="333" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="343.5" ></text>
+</g>
+<g >
+<title>operator new (34,366,599 samples, 0.04%)</title><rect x="1099.5" y="301" width="0.4" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1102.51" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (269,476,870 samples, 0.27%)</title><rect x="1076.9" y="141" width="3.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1079.93" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (237,067,854 samples, 0.24%)</title><rect x="1060.7" y="157" width="2.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1063.69" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (135,581,598 samples, 0.14%)</title><rect x="1061.9" y="109" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1064.91" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (743,483,814 samples, 0.76%)</title><rect x="1071.2" y="237" width="9.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1074.23" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="189" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (618,557,029 samples, 0.63%)</title><rect x="98.7" y="205" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="101.72" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (104,223,838 samples, 0.11%)</title><rect x="111.3" y="93" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="114.25" y="103.5" ></text>
+</g>
+<g >
+<title>exp_inline (66,644,208 samples, 0.07%)</title><rect x="1096.8" y="285" width="0.8" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="1099.84" y="295.5" ></text>
+</g>
+<g >
+<title>systrim.constprop.0 (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="333" width="0.4" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="1093.33" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,985,119 samples, 0.28%)</title><rect x="1060.3" y="173" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1063.28" y="183.5" ></text>
+</g>
+<g >
+<title>operator new (1,393,353,834 samples, 1.42%)</title><rect x="95.8" y="365" width="16.7" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="98.75" y="375.5" ></text>
+</g>
+<g >
+<title>[unknown] (797,085,861 samples, 0.81%)</title><rect x="96.6" y="317" width="9.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="99.57" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="221" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="285" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="285" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="295.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_task (77,187,201,885 samples, 78.65%)</title><rect x="128.1" y="349" width="928.0" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="131.06" y="359.5" >gpu_rta::rta_task</text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="93" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="221" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="301" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="311.5" ></text>
+</g>
+<g >
+<title>exp@@GLIBC_2.29 (67,901,727 samples, 0.07%)</title><rect x="94.9" y="365" width="0.9" height="15.0" fill="rgb(230,115,27)" rx="2" ry="2" />
+<text  x="97.94" y="375.5" ></text>
+</g>
+<g >
+<title>__madvise (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="333" width="3.2" height="15.0" fill="rgb(223,85,20)" rx="2" ry="2" />
+<text  x="1088.46" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="221" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,879,307 samples, 0.03%)</title><rect x="1092.8" y="77" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1095.77" y="87.5" ></text>
+</g>
+<g >
+<title>operator new (1,899,442,192 samples, 1.94%)</title><rect x="1057.3" y="349" width="22.9" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1060.33" y="359.5" >o..</text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="269" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="301" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="311.5" ></text>
+</g>
+<g >
+<title>_int_free_merge_chunk (66,535,080 samples, 0.07%)</title><rect x="1089.5" y="333" width="0.8" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="1092.53" y="343.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_set (79,830,717,411 samples, 81.34%)</title><rect x="120.3" y="365" width="959.9" height="15.0" fill="rgb(222,81,19)" rx="2" ry="2" />
+<text  x="123.33" y="375.5" >gpu_rta::rta_set</text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="301" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="93" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="103.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (101,345,996 samples, 0.10%)</title><rect x="1185.8" y="317" width="1.2" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="1188.79" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="205" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="93" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="205" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="221" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="317" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (334,278,801 samples, 0.34%)</title><rect x="1052.1" y="205" width="4.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1055.10" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="301" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (407,878,837 samples, 0.42%)</title><rect x="107.6" y="285" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="110.60" y="295.5" ></text>
+</g>
+<g >
+<title>__ieee754_log_fma (67,837,059 samples, 0.07%)</title><rect x="1093.2" y="317" width="0.8" height="15.0" fill="rgb(219,68,16)" rx="2" ry="2" />
+<text  x="1096.18" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,922,901 samples, 0.03%)</title><rect x="1079.8" y="61" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1082.76" y="71.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="221" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="285" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="221" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="231.5" ></text>
+</g>
+<g >
+<title>gpu_rta::generate_batch (495,217,789 samples, 0.50%)</title><rect x="1094.4" y="317" width="5.9" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="1097.38" y="327.5" ></text>
+</g>
+<g >
+<title>pow@@GLIBC_2.29 (65,703,760 samples, 0.07%)</title><rect x="1081.0" y="381" width="0.8" height="15.0" fill="rgb(222,78,18)" rx="2" ry="2" />
+<text  x="1083.98" y="391.5" ></text>
+</g>
+<g >
+<title>_int_free_chunk (203,325,719 samples, 0.21%)</title><rect x="1090.7" y="333" width="2.5" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="1093.73" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (175,497,099 samples, 0.18%)</title><rect x="1187.9" y="269" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1190.89" y="279.5" ></text>
+</g>
+<g >
+<title>_int_free_chunk (540,511,213 samples, 0.55%)</title><rect x="1084.2" y="349" width="6.5" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="1087.24" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="285" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="285" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,922,769 samples, 0.03%)</title><rect x="1185.0" y="77" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1188.00" y="87.5" ></text>
+</g>
+<g >
+<title>_int_free_create_chunk (32,728,485 samples, 0.03%)</title><rect x="1089.9" y="317" width="0.4" height="15.0" fill="rgb(244,182,43)" rx="2" ry="2" />
+<text  x="1092.93" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="253" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="263.5" ></text>
+</g>
+<g >
+<title>_int_malloc (34,366,599 samples, 0.04%)</title><rect x="1099.5" y="269" width="0.4" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="1102.51" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (441,830,420 samples, 0.45%)</title><rect x="107.2" y="301" width="5.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="110.20" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="157" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="109" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="157" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="167.5" ></text>
+</g>
+<g >
+<title>__brk (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="301" width="0.4" height="15.0" fill="rgb(225,94,22)" rx="2" ry="2" />
+<text  x="1093.33" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (199,218,036 samples, 0.20%)</title><rect x="1053.7" y="173" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1056.72" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="173" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (777,404,871 samples, 0.79%)</title><rect x="1070.8" y="253" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1073.82" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (131,489,089 samples, 0.13%)</title><rect x="1054.5" y="157" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1057.54" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="173" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="183.5" ></text>
+</g>
+<g >
+<title>sysmalloc (1,112,805,892 samples, 1.13%)</title><rect x="1066.8" y="301" width="13.4" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="1069.79" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (202,714,020 samples, 0.21%)</title><rect x="1077.7" y="125" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1080.73" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="237" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (239,356,051 samples, 0.24%)</title><rect x="109.6" y="221" width="2.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="112.63" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (506,119,182 samples, 0.52%)</title><rect x="1074.1" y="189" width="6.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1077.08" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (8,628,242 samples, 0.01%)</title><rect x="106.7" y="317" width="0.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="109.69" y="327.5" ></text>
+</g>
+<g >
+<title>__libc_start_call_main (9,001,382,880 samples, 9.17%)</title><rect x="1081.8" y="381" width="108.2" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="1084.77" y="391.5" >__libc_start_..</text>
+</g>
+<g >
+<title>[unknown] (8,628,242 samples, 0.01%)</title><rect x="106.7" y="269" width="0.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="109.69" y="279.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (33,790,944 samples, 0.03%)</title><rect x="1100.3" y="317" width="0.4" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="1103.33" y="327.5" ></text>
+</g>
+<g >
+<title>__libc_malloc2 (1,899,442,192 samples, 1.94%)</title><rect x="1057.3" y="333" width="22.9" height="15.0" fill="rgb(218,61,14)" rx="2" ry="2" />
+<text  x="1060.33" y="343.5" >_..</text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="301" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="221" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,779,521 samples, 0.07%)</title><rect x="1092.4" y="93" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1095.36" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (170,596,366 samples, 0.17%)</title><rect x="104.1" y="157" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="107.10" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,910,743 samples, 0.03%)</title><rect x="105.7" y="109" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="108.74" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (347,187,444 samples, 0.35%)</title><rect x="1059.4" y="205" width="4.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1062.36" y="215.5" ></text>
+</g>
+<g >
+<title>start_thread (89,140,227,131 samples, 90.83%)</title><rect x="10.0" y="413" width="1071.8" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="13.00" y="423.5" >start_thread</text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="77" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="87.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,552,116 samples, 0.03%)</title><rect x="1088.3" y="93" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1091.31" y="103.5" ></text>
+</g>
+<g >
+<title>__libc_malloc2 (34,366,599 samples, 0.04%)</title><rect x="1099.5" y="285" width="0.4" height="15.0" fill="rgb(218,61,14)" rx="2" ry="2" />
+<text  x="1102.51" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="77" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="87.5" ></text>
+</g>
+<g >
+<title>[unknown] (170,596,366 samples, 0.17%)</title><rect x="104.1" y="173" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="107.10" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="285" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (104,223,838 samples, 0.11%)</title><rect x="111.3" y="141" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="114.25" y="151.5" ></text>
+</g>
+<g >
+<title>malloc (101,012,669 samples, 0.10%)</title><rect x="1056.1" y="349" width="1.2" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="1059.12" y="359.5" ></text>
+</g>
+<g >
+<title>exp_inline (380,618,036 samples, 0.39%)</title><rect x="83.4" y="349" width="4.6" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="86.42" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (134,994,400 samples, 0.14%)</title><rect x="1078.5" y="93" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1081.55" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (368,180,199 samples, 0.38%)</title><rect x="1051.7" y="269" width="4.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1054.69" y="279.5" ></text>
+</g>
+<g >
+<title>operator new (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="285" width="0.8" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1187.63" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="269" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="221" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="269" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (374,088,764 samples, 0.38%)</title><rect x="108.0" y="237" width="4.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="111.01" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="349" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="189" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="333" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="61" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="71.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="141" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (100,943,374 samples, 0.10%)</title><rect x="1087.5" y="125" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1090.50" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="61" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="71.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (135,640,479 samples, 0.14%)</title><rect x="1188.4" y="173" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.37" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="189" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="237" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="125" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,741,366 samples, 0.10%)</title><rect x="1188.8" y="157" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.78" y="167.5" ></text>
+</g>
+<g >
+<title>__default_morecore@GLIBC_2.2.5 (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="317" width="0.4" height="15.0" fill="rgb(240,161,38)" rx="2" ry="2" />
+<text  x="1093.33" y="327.5" ></text>
+</g>
+<g >
+<title>_int_malloc (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="253" width="0.8" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="1187.63" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="253" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="141" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="141" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="253" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="237" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="237" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (797,085,861 samples, 0.81%)</title><rect x="96.6" y="269" width="9.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="99.57" y="279.5" ></text>
+</g>
+<g >
+<title>call_init (9,001,382,880 samples, 9.17%)</title><rect x="1081.8" y="397" width="108.2" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="1084.77" y="407.5" >call_init</text>
+</g>
+<g >
+<title>__ieee754_pow_fma (154,185,812 samples, 0.16%)</title><rect x="1096.8" y="301" width="1.9" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="1099.84" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,004,145,971 samples, 1.02%)</title><rect x="1068.1" y="285" width="12.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1071.10" y="295.5" ></text>
+</g>
+<g >
+<title>_int_malloc (528,550,674 samples, 0.54%)</title><rect x="106.2" y="333" width="6.3" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="109.15" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="317" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="285" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="301" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="125" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="125" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="237" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="189" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="189" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,879,307 samples, 0.03%)</title><rect x="1092.8" y="61" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1095.77" y="71.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (101,345,996 samples, 0.10%)</title><rect x="1185.8" y="333" width="1.2" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="1188.79" y="343.5" ></text>
+</g>
+<g >
+<title>_start (9,001,382,880 samples, 9.17%)</title><rect x="1081.8" y="429" width="108.2" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="1084.77" y="439.5" >_start</text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="285" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="301" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (374,088,764 samples, 0.38%)</title><rect x="108.0" y="253" width="4.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="111.01" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (214,853,943 samples, 0.22%)</title><rect x="1187.4" y="317" width="2.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1190.42" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (134,994,400 samples, 0.14%)</title><rect x="1078.5" y="77" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1081.55" y="87.5" ></text>
+</g>
+<g >
+<title>[unknown] (414,824,334 samples, 0.42%)</title><rect x="1058.5" y="269" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1061.55" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (205,513,148 samples, 0.21%)</title><rect x="110.0" y="189" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="113.04" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (675,771,976 samples, 0.69%)</title><rect x="1072.0" y="221" width="8.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1075.04" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (104,223,838 samples, 0.11%)</title><rect x="111.3" y="125" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="114.25" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="221" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (141,574,258 samples, 0.14%)</title><rect x="1188.3" y="205" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.30" y="215.5" ></text>
+</g>
+<g >
+<title>log_inline (475,793,220 samples, 0.48%)</title><rect x="88.0" y="349" width="5.7" height="15.0" fill="rgb(241,169,40)" rx="2" ry="2" />
+<text  x="91.00" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="125" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="237" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="247.5" ></text>
+</g>
+<g >
+<title>gpu_rta::generate_batch (635,284,163 samples, 0.65%)</title><rect x="1093.2" y="349" width="7.6" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="1096.18" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (134,748,009 samples, 0.14%)</title><rect x="1087.1" y="141" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1090.10" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="189" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (248,766,555 samples, 0.25%)</title><rect x="1187.0" y="333" width="3.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1190.01" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="237" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="247.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="141" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="151.5" ></text>
+</g>
+<g >
+<title>cfree@GLIBC_2.2.5 (137,002,208 samples, 0.14%)</title><rect x="1081.8" y="365" width="1.6" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="1084.77" y="375.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="253" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="237" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="247.5" ></text>
+</g>
+<g >
+<title>__ieee754_log_fma (728,543,061 samples, 0.74%)</title><rect x="39.4" y="381" width="8.8" height="15.0" fill="rgb(219,68,16)" rx="2" ry="2" />
+<text  x="42.39" y="391.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="173" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (141,574,258 samples, 0.14%)</title><rect x="1188.3" y="189" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.30" y="199.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="109" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="157" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,835,439 samples, 0.07%)</title><rect x="1189.2" y="125" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1192.18" y="135.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,910,743 samples, 0.03%)</title><rect x="105.7" y="93" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="108.74" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="173" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (239,356,051 samples, 0.24%)</title><rect x="109.6" y="205" width="2.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="112.63" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (202,853,641 samples, 0.21%)</title><rect x="1086.3" y="157" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1089.28" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,428,138 samples, 0.07%)</title><rect x="1087.9" y="109" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1090.90" y="119.5" ></text>
+</g>
+<g >
+<title>__libc_malloc2 (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="269" width="0.8" height="15.0" fill="rgb(218,61,14)" rx="2" ry="2" />
+<text  x="1187.63" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (347,187,588 samples, 0.35%)</title><rect x="1059.4" y="221" width="4.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1062.36" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (368,209,416 samples, 0.38%)</title><rect x="1051.7" y="285" width="4.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1054.69" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="285" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="295.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (1,144,572,120 samples, 1.17%)</title><rect x="25.6" y="381" width="13.8" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="28.63" y="391.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="205" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="333" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="343.5" ></text>
+</g>
+<g >
+<title>sysmalloc (475,314,100 samples, 0.48%)</title><rect x="106.8" y="317" width="5.7" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="109.79" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="365" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="375.5" ></text>
+</g>
+<g >
+<title>[unknown] (414,858,382 samples, 0.42%)</title><rect x="1058.5" y="301" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1061.55" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="269" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="279.5" ></text>
+</g>
+<g >
+<title>__ieee754_exp_fma (870,543,828 samples, 0.89%)</title><rect x="73.0" y="365" width="10.4" height="15.0" fill="rgb(248,201,48)" rx="2" ry="2" />
+<text  x="75.95" y="375.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="205" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="205" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,688,000 samples, 0.07%)</title><rect x="1066.0" y="93" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.98" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (811,170,257 samples, 0.83%)</title><rect x="1070.4" y="269" width="9.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1073.42" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (135,581,454 samples, 0.14%)</title><rect x="1061.9" y="77" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1064.91" y="87.5" ></text>
+</g>
+<g >
+<title>__pow_finite@GLIBC_2.15@plt (33,916,217 samples, 0.03%)</title><rect x="1099.1" y="301" width="0.4" height="15.0" fill="rgb(214,45,10)" rx="2" ry="2" />
+<text  x="1102.10" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,966,756 samples, 0.03%)</title><rect x="1085.0" y="317" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.05" y="327.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_batch_openmp (79,999,874,919 samples, 81.51%)</title><rect x="119.1" y="381" width="961.9" height="15.0" fill="rgb(252,216,51)" rx="2" ry="2" />
+<text  x="122.11" y="391.5" >gpu_rta::rta_batch_openmp</text>
+</g>
+<g >
+<title>[unknown] (797,085,861 samples, 0.81%)</title><rect x="96.6" y="285" width="9.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="99.57" y="295.5" ></text>
+</g>
+<g >
+<title>[unknown] (141,574,258 samples, 0.14%)</title><rect x="1188.3" y="253" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.30" y="263.5" ></text>
+</g>
+<g >
+<title>__round (68,149,574 samples, 0.07%)</title><rect x="50.3" y="381" width="0.8" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="53.28" y="391.5" ></text>
+</g>
+<g >
+<title>gpu_rta::rta_task (6,838,653,427 samples, 6.97%)</title><rect x="1102.4" y="285" width="82.2" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="1105.40" y="295.5" >gpu_rta::..</text>
+</g>
+<g >
+<title>__mprotect (797,085,861 samples, 0.81%)</title><rect x="96.6" y="333" width="9.6" height="15.0" fill="rgb(214,43,10)" rx="2" ry="2" />
+<text  x="99.57" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,654,910 samples, 0.03%)</title><rect x="93.3" y="269" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="96.31" y="279.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="221" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,797,185 samples, 0.03%)</title><rect x="1184.2" y="221" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.22" y="231.5" ></text>
+</g>
+<g >
+<title>_int_malloc (1,383,295,265 samples, 1.41%)</title><rect x="1063.5" y="317" width="16.7" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="1066.54" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (334,278,801 samples, 0.34%)</title><rect x="1052.1" y="221" width="4.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1055.10" y="231.5" ></text>
+</g>
+<g >
+<title>[unknown] (414,824,334 samples, 0.42%)</title><rect x="1058.5" y="285" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1061.55" y="295.5" ></text>
+</g>
+<g >
+<title>pow@@GLIBC_2.29 (33,787,548 samples, 0.03%)</title><rect x="1099.9" y="301" width="0.4" height="15.0" fill="rgb(222,78,18)" rx="2" ry="2" />
+<text  x="1102.92" y="311.5" ></text>
+</g>
+<g >
+<title>__mprotect (414,858,382 samples, 0.42%)</title><rect x="1058.5" y="317" width="5.0" height="15.0" fill="rgb(214,43,10)" rx="2" ry="2" />
+<text  x="1061.55" y="327.5" ></text>
+</g>
+<g >
+<title>phase10_openmp_ (98,141,664,995 samples, 100.00%)</title><rect x="10.0" y="445" width="1180.0" height="15.0" fill="rgb(211,27,6)" rx="2" ry="2" />
+<text  x="13.00" y="455.5" >phase10_openmp_</text>
+</g>
+<g >
+<title>[unknown] (33,773,716 samples, 0.03%)</title><rect x="1080.6" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1083.58" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (797,085,861 samples, 0.81%)</title><rect x="96.6" y="301" width="9.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="99.57" y="311.5" ></text>
+</g>
+<g >
+<title>__memmove_avx_unaligned_erms (33,903,700 samples, 0.03%)</title><rect x="1098.7" y="301" width="0.4" height="15.0" fill="rgb(205,0,0)" rx="2" ry="2" />
+<text  x="1101.69" y="311.5" ></text>
+</g>
+<g >
+<title>__libc_start_main@@GLIBC_2.34 (9,001,382,880 samples, 9.17%)</title><rect x="1081.8" y="413" width="108.2" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="1084.77" y="423.5" >__libc_start_..</text>
+</g>
+<g >
+<title>__llround (42,348,328 samples, 0.04%)</title><rect x="48.2" y="381" width="0.5" height="15.0" fill="rgb(224,91,21)" rx="2" ry="2" />
+<text  x="51.15" y="391.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="317" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="157" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="109" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="157" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="109" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,843,266 samples, 0.07%)</title><rect x="1083.4" y="173" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1086.42" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,910,743 samples, 0.03%)</title><rect x="105.7" y="77" width="0.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="108.74" y="87.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,781,064 samples, 0.03%)</title><rect x="1090.3" y="173" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1093.33" y="183.5" ></text>
+</g>
+<g >
+<title>__memset_avx2_unaligned_erms (100,583,968 samples, 0.10%)</title><rect x="49.1" y="381" width="1.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="52.07" y="391.5" ></text>
+</g>
+<g >
+<title>[unknown] (67,835,439 samples, 0.07%)</title><rect x="1189.2" y="141" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1192.18" y="151.5" ></text>
+</g>
+<g >
+<title>[unknown] (730,087,613 samples, 0.74%)</title><rect x="97.4" y="221" width="8.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="100.37" y="231.5" ></text>
+</g>
+<g >
+<title>__ieee754_pow_fma (856,411,256 samples, 0.87%)</title><rect x="83.4" y="365" width="10.3" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="86.42" y="375.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="157" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="167.5" ></text>
+</g>
+<g >
+<title>asuint64 (30,634,250 samples, 0.03%)</title><rect x="87.6" y="317" width="0.4" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="90.63" y="327.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="109" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (141,574,258 samples, 0.14%)</title><rect x="1188.3" y="237" width="1.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1191.30" y="247.5" ></text>
+</g>
+<g >
+<title>_int_free_maybe_trim (67,607,987 samples, 0.07%)</title><rect x="1088.7" y="333" width="0.8" height="15.0" fill="rgb(254,226,54)" rx="2" ry="2" />
+<text  x="1091.72" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (64,963,652 samples, 0.07%)</title><rect x="1184.6" y="173" width="0.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1187.63" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (101,605,234 samples, 0.10%)</title><rect x="1065.6" y="301" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1068.57" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (33,897,957 samples, 0.03%)</title><rect x="1096.4" y="205" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1099.43" y="215.5" ></text>
+</g>
+<g >
+<title>gpu_rta::Batch::~Batch (203,325,719 samples, 0.21%)</title><rect x="1090.7" y="349" width="2.5" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="1093.73" y="359.5" ></text>
+</g>
+<g >
+<title>[unknown] (169,425,975 samples, 0.17%)</title><rect x="1091.1" y="205" width="2.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1094.14" y="215.5" ></text>
+</g>
+<g >
+<title>[unknown] (401,987,898 samples, 0.41%)</title><rect x="1051.3" y="301" width="4.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1054.28" y="311.5" ></text>
+</g>
+<g >
+<title>[unknown] (135,581,598 samples, 0.14%)</title><rect x="1061.9" y="93" width="1.6" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1064.91" y="103.5" ></text>
+</g>
+<g >
+<title>[unknown] (205,513,148 samples, 0.21%)</title><rect x="110.0" y="173" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="113.04" y="183.5" ></text>
+</g>
+<g >
+<title>[unknown] (270,976,869 samples, 0.28%)</title><rect x="1085.5" y="205" width="3.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1088.46" y="215.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (33,790,944 samples, 0.03%)</title><rect x="1100.3" y="333" width="0.4" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="1103.33" y="343.5" ></text>
+</g>
+<g >
+<title>[unknown] (34,366,599 samples, 0.04%)</title><rect x="1099.5" y="253" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1102.51" y="263.5" ></text>
+</g>
+<g >
+<title>[unknown] (205,513,148 samples, 0.21%)</title><rect x="110.0" y="157" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="113.04" y="167.5" ></text>
+</g>
+<g >
+<title>[unknown] (104,223,838 samples, 0.11%)</title><rect x="111.3" y="109" width="1.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="114.25" y="119.5" ></text>
+</g>
+<g >
+<title>[unknown] (32,605,399 samples, 0.03%)</title><rect x="72.6" y="333" width="0.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="75.56" y="343.5" ></text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,2 @@
+collector,exit_status,status,folded,output
+perf,0,completed,results/profiling/phase10_openmp_perf.folded,results/profiling/phase10_openmp_flamegraph.svg

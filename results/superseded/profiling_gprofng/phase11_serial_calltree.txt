@@ -1,0 +1,41 @@
+Experiment: /tmp/gpu-rta-gprofng-av7dos7k/serial.er
+No errors
+*** Collector Warning: Collection interval timer period was changed (10000 -> 0); profile data may be unreliable
+Archive command ` /usr/bin/gprofng-archive -n -a on --outfile /tmp/gpu-rta-gprofng-av7dos7k/serial.er/archive.log /tmp/gpu-rta-gprofng-av7dos7k/serial.er'
+
+Target command (64-bit): '/home/zballard/GPU_RTA_Analysis/build/phase11_rta_profile --implementation serial --sets 200000 --tasks 16 --repeats 10 --utilization 0.8'
+Process pid 655368, ppid 655366, pgrp 655366, sid 655366
+Current working directory: /home/zballard/GPU_RTA_Analysis
+Collector version: `2.46'; experiment version 12.4 (64-bit)
+Host `home-cust-ubuntu-01', OS `Linux 7.0.0-48-generic', page size 4096, architecture `x86_64'
+  12 CPUs, with clocks ranging from 2099 to 3359 MHz.; max of 3359 MHz. assumed
+  Memory: 7939129 pages @  4096 = 31012 MB.
+Data collection parameters:
+  Clock-profiling, interval = 10000 microsecs.
+  Periodic sampling, 1 secs.
+  Follow descendant processes from: fork|exec|combo
+
+Experiment started Fri Dec 11 03:07:04 2026
+
+Experiment Ended: 6.197160865
+Data Collection Duration: 6.197160865
+Functions Call Tree. Metric: Attributed Total CPU Time
+
+Attr. Total    Name
+CPU
+ sec.      %
+0.610 100.00   +-<Total>
+0.470  77.05     +-gpu_rta::rta_task(std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > const&, unsigned int)
+0.110  18.03     +-<static>@0x2a575 (<libc.so.6>)
+0.110  18.03     |  +-main
+0.100  16.39     |    +-gpu_rta::rta_batch(gpu_rta::Batch const&)
+0.100  16.39     |    |  +-gpu_rta::rta_set(gpu_rta::TaskSet const&)
+0.060   9.84     |    |    +-gpu_rta::rta_task(std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > const&, unsigned int)
+0.020   3.28     |    |    +-operator new(unsigned long)
+0.020   3.28     |    |      +-<static>@0xb1cdb (<libc.so.6>)
+0.020   3.28     |    |        +-<static>@0xb1cdb (<libc.so.6>)
+0.010   1.64     |    +-std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector()
+0.010   1.64     |      +-<static>@0xb1cdb (<libc.so.6>)
+0.010   1.64     |        +-<static>@0xb1cdb (<libc.so.6>)
+0.020   3.28     +-gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&) [clone ._omp_fn.0]
+0.010   1.64     +-<static>@0x98e81 (<libm.so.6>)

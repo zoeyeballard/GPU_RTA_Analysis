@@ -1,0 +1,2 @@
+impl,layout,n_tasks,utilization,num_sets,block_size,h2d_ms,kernel_ms,d2h_ms,kernel_sets_per_sec,end_to_end_sets_per_sec,avg_iters_per_set
+cuda-thread-per-set,task-major,16,0.800000,100000,32,3.000544,2.638528,2.012256,37899918.395480,13069626.457638,61.896020

@@ -1,0 +1,5 @@
+implementation,perf_exit_status,perf_samples,unique_stacks,folded_output,svg_output
+serial,0,610,43,results/profiling/phase11_serial_perf.folded,results/profiling/phase11_serial_flamegraph.svg
+openmp,0,6967,105,results/profiling/phase11_openmp_perf.folded,results/profiling/phase11_openmp_flamegraph.svg
+cuda,0,400,178,results/profiling/phase11_cuda_perf.folded,results/profiling/phase11_cuda_flamegraph.svg
+opencl,0,496,165,results/profiling/phase11_opencl_perf.folded,results/profiling/phase11_opencl_flamegraph.svg

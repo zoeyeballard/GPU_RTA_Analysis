@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_common.a CMakeFiles/gpu_rta_common.dir/src/common/generator.cpp.o
+/usr/bin/ranlib libgpu_rta_common.a

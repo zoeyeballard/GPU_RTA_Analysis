@@ -1,0 +1,6 @@
+==PROF== Connected to process 792338 (/home/zballard/GPU_RTA_Analysis/build/phase10_sim_bench)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+Wrote results/profiling/ncu/sim_bench_out.csv, results/profiling/ncu/sim_divergence_out.csv, and results/profiling/ncu/sim_rng_out.csv
+==PROF== Disconnected from process 792338
+==WARNING== No kernels were profiled.
+==WARNING== Refer https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html#nvtx-filtering for NVTX Filtering usage.

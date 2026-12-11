@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_sim_cuda.a CMakeFiles/gpu_rta_sim_cuda.dir/src/cuda/simulator_cuda.cu.o CMakeFiles/gpu_rta_sim_cuda.dir/src/cuda/trial_reduction.cu.o
+/usr/bin/ranlib libgpu_rta_sim_cuda.a

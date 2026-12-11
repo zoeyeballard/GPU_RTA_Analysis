@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_phase5.a CMakeFiles/gpu_rta_phase5.dir/src/cuda/rta_phase5.cu.o
+/usr/bin/ranlib libgpu_rta_phase5.a

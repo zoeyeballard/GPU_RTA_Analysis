@@ -1,0 +1,137 @@
+Experiment: /tmp/gpu-rta-gprofng-av7dos7k/opencl.er
+No errors
+*** Collector Warning: Blocking SIGPROF ignored while in use for collection
+*** Collector Warning: Collection interval timer period was changed (10000 -> 0); profile data may be unreliable
+Archive command ` /usr/bin/gprofng-archive -n -a on --outfile /tmp/gpu-rta-gprofng-av7dos7k/opencl.er/archive.log /tmp/gpu-rta-gprofng-av7dos7k/opencl.er'
+
+Target command (64-bit): '/home/zballard/GPU_RTA_Analysis/build/phase11_rta_profile --implementation opencl --sets 200000 --tasks 16 --repeats 30 --utilization 0.8'
+Process pid 655455, ppid 655366, pgrp 655366, sid 655366
+Current working directory: /home/zballard/GPU_RTA_Analysis
+Collector version: `2.46'; experiment version 12.4 (64-bit)
+Host `home-cust-ubuntu-01', OS `Linux 7.0.0-48-generic', page size 4096, architecture `x86_64'
+  12 CPUs, with clocks ranging from 2061 to 3423 MHz.; max of 3423 MHz. assumed
+  Memory: 7939129 pages @  4096 = 31012 MB.
+Data collection parameters:
+  Clock-profiling, interval = 10000 microsecs.
+  Periodic sampling, 1 secs.
+  Follow descendant processes from: fork|exec|combo
+
+Experiment started Fri Dec 11 03:07:20 2026
+
+Experiment Ended: 3.942592734
+Data Collection Duration: 3.942592734
+Functions Call Tree. Metric: Attributed Total CPU Time
+
+Attr. Total    Name
+CPU
+ sec.      %
+0.830 100.00   +-<Total>
+0.400  48.19     +-gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&) [clone ._omp_fn.0]
+0.100  12.05     |  +-void std::__insertion_sort<__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}> >(__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}>) [clone .isra.0]
+0.010   1.20     |  |  +-<static>@0x1971b0 (<libc.so.6>)
+0.060   7.23     |  +-operator new(unsigned long)
+0.060   7.23     |  |  +-<static>@0xb1cdb (<libc.so.6>)
+0.060   7.23     |  |    +-<static>@0xb1cdb (<libc.so.6>)
+0.020   2.41     |  |      +-mprotect
+0.030   3.61     |  +-<static>@0x98e81 (<libm.so.6>)
+0.030   3.61     |  +-exp
+0.010   1.20     |  |  +-<static>@0x98e81 (<libm.so.6>)
+0.030   3.61     |  +-pow
+0.030   3.61     |  |  +-<static>@0x98e81 (<libm.so.6>)
+0.010   1.20     |  +-lround
+0.380  45.78     +-<static>@0x2a575 (<libc.so.6>)
+0.380  45.78     |  +-main
+0.190  22.89     |    +-<static>@0xb1cdb (<libc.so.6>)
+0.130  15.66     |    |  +-gpu_rta::OpenClRtaSession::run(gpu_rta::Batch const&)
+0.110  13.25     |    |  |  +-<static>@0x1971b0 (<libc.so.6>)
+0.020   2.41     |    |  |  +-gpu_rta::OpenClRtaSession::Impl::run(gpu_rta::Batch const&)
+0.050   6.02     |    |  +-<static>@0xb1cdb (<libc.so.6>)
+0.050   6.02     |    |    +-__default_morecore
+0.050   6.02     |    |      +-sbrk
+0.050   6.02     |    |        +-brk
+0.170  20.48     |    +-gpu_rta::OpenClRtaSession::run(gpu_rta::Batch const&)
+0.170  20.48     |    |  +-gpu_rta::OpenClRtaSession::Impl::run(gpu_rta::Batch const&)
+0.050   6.02     |    |    +-std::vector<gpu_rta::RtaTaskResult, std::allocator<gpu_rta::RtaTaskResult> >::_M_default_append(unsigned long)
+0.040   4.82     |    |    |  +-operator new(unsigned long)
+0.030   3.61     |    |    |    +-<static>@0xb1cdb (<libc.so.6>)
+0.030   3.61     |    |    |    |  +-<static>@0xb1cdb (<libc.so.6>)
+0.010   1.20     |    |    |    +-malloc
+0.040   4.82     |    |    +-<static>@0x15ed03 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |    |  +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.030   3.61     |    |    |    +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.030   3.61     |    |    |    |  +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |    |    |    |    +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |    |    |    |      +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |    |    |    |        +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |    |    +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |    |      +-clock_gettime
+0.010   1.20     |    |    |        +-<static>@0x777a03e4c8c0 ([vdso])
+0.040   4.82     |    |    +-<static>@0x173225 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |      +-<static>@0x173225 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |        +-<static>@0x173225 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |          +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |            +-<static>@0x15ed03 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |              +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |                +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |                  +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     |    |                    +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.030   3.61     |    |                      +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |                      +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |                        +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |                          +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |                            +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |                              +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |    |                                +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |    +-gpu_rta::OpenClRtaSession::OpenClRtaSession(unsigned int, bool)
+0.020   2.41     |      +-gpu_rta::OpenClRtaSession::Impl::Impl(unsigned int, bool)
+0.020   2.41     |        +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |          +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |            +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |              +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.020   2.41     |                +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |  +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |    +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |      +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |        +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |          +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |            +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |              +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                  +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                    +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                      +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                        +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                          +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                  |                            +-ioctl
+0.010   1.20     |                  +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                    +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                      +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                        +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                          +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                            +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                              +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                                +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                                  +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                                    +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                                      +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                                        +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20     |                                          +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.040   4.82     +-<static>@0x98e81 (<libm.so.6>)
+0.010   1.20     +-gpu_rta::OpenClRtaSession::~OpenClRtaSession()
+0.010   1.20       +-<static>@0x15ed03 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20         +-<static>@0x15ed03 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20           +-<static>@0x15ed03 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20             +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20               +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                 +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                   +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                     +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                       +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                         +-<static>@0x187fd6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                           +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                             +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                               +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                                 +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                                   +-<static>@0x3671c6 (<libnvidia-opencl.so.595.112.07>)
+0.010   1.20                                     +-ioctl

@@ -1,0 +1,2 @@
+collector,exit_status,status,perf_event_paranoid,log
+perf,255,blocked,4,results/profiling/phase10_openmp_perf.log

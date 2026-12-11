@@ -1,0 +1,2 @@
+implementation,n_tasks,utilization,num_sets,threads,repeats,generation_ms,compute_ms,end_to_end_ms,compute_sets_per_sec,end_to_end_sets_per_sec
+openmp-static,16,0.800000,1000000,12,5,313.821463,482.487397,796.308860,2072592.996662,1255794.139977

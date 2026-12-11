@@ -1,0 +1,31 @@
+kernel,block_size,used_in,registers_per_thread,local_bytes_per_thread,static_shared_bytes,active_blocks_per_sm,active_warps_per_sm,max_warps_per_sm,theoretical_occupancy_pct
+rta_thread_per_set_kernel,32,sweep,48,0,0,16,16,32,50.00
+rta_thread_per_set_kernel,64,sweep,48,0,0,16,32,32,100.00
+rta_thread_per_set_kernel,128,"RTA thread-per-set: Phase 10 throughput and hybrid session",48,0,0,8,32,32,100.00
+rta_thread_per_set_kernel,256,sweep,48,0,0,4,32,32,100.00
+rta_thread_per_set_kernel,512,sweep,48,0,0,2,32,32,100.00
+rta_thread_per_set_kernel,1024,sweep,48,0,0,1,32,32,100.00
+rta_warp_per_set_kernel,32,sweep,42,0,0,16,16,32,50.00
+rta_warp_per_set_kernel,64,sweep,42,0,0,16,32,32,100.00
+rta_warp_per_set_kernel,128,sweep,42,0,0,8,32,32,100.00
+rta_warp_per_set_kernel,256,"RTA warp-per-set: Phase 10 mapping ablation (all binning/streams)",42,0,0,4,32,32,100.00
+rta_warp_per_set_kernel,512,sweep,42,0,0,2,32,32,100.00
+rta_warp_per_set_kernel,1024,sweep,42,0,0,1,32,32,100.00
+simulator_thread_trial_kernel,32,sweep,51,512,0,16,16,32,50.00
+simulator_thread_trial_kernel,64,sweep,51,512,0,16,32,32,100.00
+simulator_thread_trial_kernel,128,sweep,51,512,0,8,32,32,100.00
+simulator_thread_trial_kernel,256,"simulator thread-per-trial: Phase 9/10 (all binning)",51,512,0,4,32,32,100.00
+simulator_thread_trial_kernel,512,sweep,51,512,0,2,32,32,100.00
+simulator_thread_trial_kernel,1024,sweep,51,512,0,1,32,32,100.00
+simulator_warp_set_kernel,32,sweep,51,512,0,16,16,32,50.00
+simulator_warp_set_kernel,64,sweep,51,512,0,16,32,32,100.00
+simulator_warp_set_kernel,128,sweep,51,512,0,8,32,32,100.00
+simulator_warp_set_kernel,256,"simulator warp-per-set: Phase 9/10 (all binning)",51,512,0,4,32,32,100.00
+simulator_warp_set_kernel,512,sweep,51,512,0,2,32,32,100.00
+simulator_warp_set_kernel,1024,sweep,51,512,0,1,32,32,100.00
+reduce_trials_kernel,32,sweep,35,0,0,16,16,32,50.00
+reduce_trials_kernel,64,sweep,35,0,0,16,32,32,100.00
+reduce_trials_kernel,128,sweep,35,0,0,8,32,32,100.00
+reduce_trials_kernel,256,"custom per-set reduction (CUB path launches CUB kernels)",35,0,0,4,32,32,100.00
+reduce_trials_kernel,512,sweep,35,0,0,2,32,32,100.00
+reduce_trials_kernel,1024,sweep,35,0,0,1,32,32,100.00

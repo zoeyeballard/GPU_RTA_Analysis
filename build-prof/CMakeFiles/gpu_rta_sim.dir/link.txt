@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_sim.a CMakeFiles/gpu_rta_sim.dir/src/sim/simulator.cpp.o
+/usr/bin/ranlib libgpu_rta_sim.a

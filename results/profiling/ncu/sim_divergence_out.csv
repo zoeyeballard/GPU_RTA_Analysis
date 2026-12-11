@@ -1,0 +1,8 @@
+mapping,binning,rng,warp_groups,mean_event_work_waste_fraction,median_event_work_waste_fraction,p95_event_work_waste_fraction
+thread-per-trial,none,counter-based,2000,0.00093725,0.00091348,0.00134497
+thread-per-trial,event-estimate,counter-based,2000,0.00093725,0.00091348,0.00134497
+thread-per-trial,oracle-event-count,counter-based,2000,0.00093725,0.00091348,0.00134497
+warp-per-set,none,counter-based,1000,0.00069697,0.00067305,0.00102001
+warp-per-set,event-estimate,counter-based,1000,0.00069697,0.00067305,0.00102001
+warp-per-set,oracle-event-count,counter-based,1000,0.00069697,0.00067305,0.00102001
+warp-per-set,none,curand-philox,1000,0.00068807,0.00066586,0.00098320

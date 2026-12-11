@@ -1,0 +1,2 @@
+num_sets,comparison,confidence_level,equivalence_margin,counter_mean_set_miss_probability,philox_mean_set_miss_probability,philox_minus_counter,difference_ci_low,difference_ci_high,equivalent
+10000,paired-set-mean-rate,0.90,0.00000010,0.00000010,0.00000009,-0.00000001,-0.00000003,0.00000001,true

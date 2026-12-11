@@ -1,0 +1,4 @@
+application,profile_exit_status,report_status,trace_file,report_file,log
+rta,0,imported-direct-importer,results/profiling/phase10_rta_nsys.qdstrm,results/profiling/phase10_rta_nsys.nsys-rep,results/profiling/phase10_rta_nsys.log
+sim,0,imported-direct-importer,results/profiling/phase10_sim_nsys.qdstrm,results/profiling/phase10_sim_nsys.nsys-rep,results/profiling/phase10_sim_nsys.log
+hybrid,0,imported-direct-importer,results/profiling/phase10_hybrid_nsys.qdstrm,results/profiling/phase10_hybrid_nsys.nsys-rep,results/profiling/phase10_hybrid_nsys.log

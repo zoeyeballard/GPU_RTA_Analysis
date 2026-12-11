@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="360" viewBox="0 0 1500 360">
+<style>text{font-family:DejaVu Sans,Arial,sans-serif;fill:#17202a} .subtitle{font-size:13px}</style>
+<text x="30" y="28" font-size="20" font-weight="bold">Serial RTA CPU call-tree flame graph</text>
+<text class="subtitle" x="30" y="52">Collection duration: 6.197160865 s; 0.610 sampled CPU seconds</text>
+<clipPath id="clip0"><rect x="30.00" y="231" width="1440.00" height="19"/></clipPath>
+<g><title>&lt;Total&gt;: 0.610 sampled CPU seconds</title><rect x="30.00" y="231" width="1440.00" height="19" fill="hsl(72, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="34.00" y="245" font-size="11" clip-path="url(#clip0)">&lt;Total&gt;</text></g>
+<clipPath id="clip1"><rect x="30.00" y="207" width="1109.51" height="19"/></clipPath>
+<g><title>gpu_rta::rta_task(std::vector&lt;gpu_rta::Task, std::allocator&lt;gpu_rta::Task&gt; &gt; const&amp;, unsigned int): 0.470 sampled CPU seconds</title><rect x="30.00" y="207" width="1109.51" height="19" fill="hsl(173, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="34.00" y="221" font-size="11" clip-path="url(#clip1)">gpu_rta::rta_task(std::vector&lt;gpu_rta::Task, std::allocator&lt;gpu_rta::Task&gt; &gt; const&amp;, unsigned int)</text></g>
+<clipPath id="clip2"><rect x="1139.51" y="207" width="259.67" height="19"/></clipPath>
+<g><title>&lt;static&gt;@0x2a575 (&lt;libc.so.6&gt;): 0.110 sampled CPU seconds</title><rect x="1139.51" y="207" width="259.67" height="19" fill="hsl(133, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1143.51" y="221" font-size="11" clip-path="url(#clip2)">&lt;static&gt;@0x2a575 (&lt;libc.so.6&gt;)</text></g>
+<clipPath id="clip3"><rect x="1139.51" y="183" width="259.67" height="19"/></clipPath>
+<g><title>main: 0.110 sampled CPU seconds</title><rect x="1139.51" y="183" width="259.67" height="19" fill="hsl(72, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1143.51" y="197" font-size="11" clip-path="url(#clip3)">main</text></g>
+<clipPath id="clip4"><rect x="1139.51" y="159" width="236.07" height="19"/></clipPath>
+<g><title>gpu_rta::rta_batch(gpu_rta::Batch const&amp;): 0.100 sampled CPU seconds</title><rect x="1139.51" y="159" width="236.07" height="19" fill="hsl(76, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1143.51" y="173" font-size="11" clip-path="url(#clip4)">gpu_rta::rta_batch(gpu_rta::Batch const&amp;)</text></g>
+<clipPath id="clip5"><rect x="1139.51" y="135" width="236.07" height="19"/></clipPath>
+<g><title>gpu_rta::rta_set(gpu_rta::TaskSet const&amp;): 0.100 sampled CPU seconds</title><rect x="1139.51" y="135" width="236.07" height="19" fill="hsl(108, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1143.51" y="149" font-size="11" clip-path="url(#clip5)">gpu_rta::rta_set(gpu_rta::TaskSet const&amp;)</text></g>
+<clipPath id="clip6"><rect x="1139.51" y="111" width="141.64" height="19"/></clipPath>
+<g><title>gpu_rta::rta_task(std::vector&lt;gpu_rta::Task, std::allocator&lt;gpu_rta::Task&gt; &gt; const&amp;, unsigned int): 0.060 sampled CPU seconds</title><rect x="1139.51" y="111" width="141.64" height="19" fill="hsl(1, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1143.51" y="125" font-size="11" clip-path="url(#clip6)">gpu_rta::rta_task(std::vector&lt;gpu_rta::Task, std::allocator&lt;gpu_rta::Task&gt; &gt; const&amp;, unsigned int)</text></g>
+<clipPath id="clip7"><rect x="1281.15" y="111" width="47.21" height="19"/></clipPath>
+<g><title>operator new(unsigned long): 0.020 sampled CPU seconds</title><rect x="1281.15" y="111" width="47.21" height="19" fill="hsl(10, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1285.15" y="125" font-size="11" clip-path="url(#clip7)">operator new(unsigned long)</text></g>
+<clipPath id="clip8"><rect x="1281.15" y="87" width="47.21" height="19"/></clipPath>
+<g><title>&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;): 0.020 sampled CPU seconds</title><rect x="1281.15" y="87" width="47.21" height="19" fill="hsl(199, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1285.15" y="101" font-size="11" clip-path="url(#clip8)">&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;)</text></g>
+<clipPath id="clip9"><rect x="1281.15" y="63" width="47.21" height="19"/></clipPath>
+<g><title>&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;): 0.020 sampled CPU seconds</title><rect x="1281.15" y="63" width="47.21" height="19" fill="hsl(246, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1285.15" y="77" font-size="11" clip-path="url(#clip9)">&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;)</text></g>
+<clipPath id="clip10"><rect x="1375.57" y="159" width="23.61" height="19"/></clipPath>
+<g><title>std::vector&lt;gpu_rta::RtaSetResult, std::allocator&lt;gpu_rta::RtaSetResult&gt; &gt;::~vector(): 0.010 sampled CPU seconds</title><rect x="1375.57" y="159" width="23.61" height="19" fill="hsl(203, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1379.57" y="173" font-size="11" clip-path="url(#clip10)">std::vector&lt;gpu_rta::RtaSetResult, std::allocator&lt;gpu_rta::RtaSetResult&gt; &gt;::~vector()</text></g>
+<clipPath id="clip11"><rect x="1375.57" y="135" width="23.61" height="19"/></clipPath>
+<g><title>&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;): 0.010 sampled CPU seconds</title><rect x="1375.57" y="135" width="23.61" height="19" fill="hsl(105, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1379.57" y="149" font-size="11" clip-path="url(#clip11)">&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;)</text></g>
+<clipPath id="clip12"><rect x="1375.57" y="111" width="23.61" height="19"/></clipPath>
+<g><title>&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;): 0.010 sampled CPU seconds</title><rect x="1375.57" y="111" width="23.61" height="19" fill="hsl(152, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1379.57" y="125" font-size="11" clip-path="url(#clip12)">&lt;static&gt;@0xb1cdb (&lt;libc.so.6&gt;)</text></g>
+<clipPath id="clip13"><rect x="1399.18" y="207" width="47.21" height="19"/></clipPath>
+<g><title>gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&amp;) [clone ._omp_fn.0]: 0.020 sampled CPU seconds</title><rect x="1399.18" y="207" width="47.21" height="19" fill="hsl(130, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1403.18" y="221" font-size="11" clip-path="url(#clip13)">gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&amp;) [clone ._omp_fn.0]</text></g>
+<clipPath id="clip14"><rect x="1446.39" y="207" width="23.61" height="19"/></clipPath>
+<g><title>&lt;static&gt;@0x98e81 (&lt;libm.so.6&gt;): 0.010 sampled CPU seconds</title><rect x="1446.39" y="207" width="23.61" height="19" fill="hsl(177, 62%, 72%)" stroke="#ffffff" stroke-width="1"/><text x="1450.39" y="221" font-size="11" clip-path="url(#clip14)">&lt;static&gt;@0x98e81 (&lt;libm.so.6&gt;)</text></g>
+<text class="subtitle" x="30" y="315">Collector warned that the interval timer changed and samples may be unreliable. This is reconstructed from gprofng aggregate call-tree metrics, not raw PC-stack samples; GPU execution is not represented.</text>
+</svg>

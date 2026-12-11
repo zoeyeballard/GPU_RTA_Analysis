@@ -1,0 +1,17 @@
+==PROF== Connected to process 792096 (/home/zballard/GPU_RTA_Analysis/build/phase10_rta_mapping_bench)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+Finished RTA mapping n=4 U=0.5
+Finished RTA mapping n=4 U=0.8
+Finished RTA mapping n=4 U=1
+Finished RTA mapping n=8 U=0.5
+Finished RTA mapping n=8 U=0.8
+Finished RTA mapping n=8 U=1
+Finished RTA mapping n=16 U=0.5
+Finished RTA mapping n=16 U=0.8
+Finished RTA mapping n=16 U=1
+Finished RTA mapping n=32 U=0.5
+Finished RTA mapping n=32 U=0.8
+Finished RTA mapping n=32 U=1
+==PROF== Disconnected from process 792096
+==WARNING== No kernels were profiled.
+==WARNING== Refer https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html#nvtx-filtering for NVTX Filtering usage.

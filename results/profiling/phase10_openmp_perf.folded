@@ -1,0 +1,167 @@
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 26669
+phase10_openmp_;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 28315
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0] 1300081610
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0] 1144570824
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown] 432
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown] 288
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 432
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__ieee754_log_fma 720970506
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__ieee754_log_fma;top16 7572555
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__llround 42348328
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__log_finite@GLIBC_2.15@plt 33862655
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__memset_avx2_unaligned_erms 100583968
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__round 68149286
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__round;[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];__round;[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];cfree@GLIBC_2.2.5 33898112
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch 1751133958
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 32605399
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__ieee754_exp_fma 870543828
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__ieee754_pow_fma;exp_inline 349983786
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__ieee754_pow_fma;exp_inline;top12;asuint64 30634250
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__ieee754_pow_fma;log_inline 442138310
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__ieee754_pow_fma;log_inline;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33654910
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__memmove_avx_unaligned 31313
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;__memmove_avx_unaligned_erms 101556569
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;exp@@GLIBC_2.29 67901727
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2 67716867
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown] 33139293
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33858955
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 111530584
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 380136199
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67824464
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101069469
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 35616154
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33910743
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc 44608332
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;[unknown];[unknown];[unknown];[unknown] 8628242
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc 33483680
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown] 33951583
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown] 33790073
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown] 134732713
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33842903
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101289310
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 104223838
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;arena_get2;arena_get2;_int_new_arena;alloc_new_heap;[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;operator new;__libc_malloc2;arena_get2;arena_get2;_int_new_arena;alloc_new_heap;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::generate_batch;void std::__insertion_sort<__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch 549017067
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp 101577000
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set 643060665
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task 76751418963
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown] 33795024
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown] 33778482
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown] 29217
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown] 33900966
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 432
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67518595
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67542170
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67728947
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 66809956
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 64679133
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;malloc 101012669
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2 101288545
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown] 34048
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown] 33807826
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown] 33828920
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 76202181
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33917265
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67565484
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33920772
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33911022
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;__mprotect;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101670432
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc 168884139
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33917234
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67688000
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc 108659921
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown] 192975714
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown] 33765386
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown] 33921057
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown] 67711838
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown] 68713133
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 100939661
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67646757
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101455061
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67540494
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 66762850
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67719620
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101071499
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;sysmalloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33922901
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_task 33806792
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];gpu_rta::rta_batch_openmp;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33773716
+phase10_openmp_;__GI___clone3;start_thread;[libgomp.so.1.0.0];pow@@GLIBC_2.29 65703760
+phase10_openmp_;__GI___clone3;start_thread;[unknown];[unknown];[unknown];[unknown] 26250
+phase10_openmp_;__GI___clone3;start_thread;[unknown];[unknown];[unknown];[unknown];[unknown] 25807
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;cfree@GLIBC_2.2.5 137002208
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;__munmap;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67843266
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk 67643457
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33966756
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 68123228
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 68105632
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33804635
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33515236
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33876022
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33552116
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;_int_free_maybe_trim 67607987
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;_int_free_merge_chunk 33806595
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;_int_free_merge_chunk;_int_free_create_chunk 32728485
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;_int_free_chunk;systrim.constprop.0;__default_morecore@GLIBC_2.2.5;__brk;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33781064
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::Batch::~Batch;_int_free_chunk 33899744
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::Batch::~Batch;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101646454
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::Batch::~Batch;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33900214
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::Batch::~Batch;_int_free_chunk;__madvise;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33879307
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;_dl_allocate_tls;__GI__dl_allocate_tls_init;__libc_calloc2;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;setup_stack_prot;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;allocate_stack;setup_stack_prot;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3 432
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown] 144
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown] 288
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown] 576
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown] 1152
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;[libgomp.so.1.0.0];pthread_create@GLIBC_2.2.5;internal_signal_restore_set;create_thread;__GI___clone3;[unknown];[unknown];[unknown];[unknown];[unknown] 1152
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;__ieee754_log_fma 67837059
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;__round 31662623
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch 171159956
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33897957
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;__ieee754_pow_fma;exp_inline 66644208
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;__ieee754_pow_fma;log_inline 87541604
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;__memmove_avx_unaligned_erms 33903700
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;__pow_finite@GLIBC_2.15@plt 33916217
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;operator new;__libc_malloc2;_int_malloc;[unknown] 34366599
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;GOMP_parallel;gpu_rta::generate_batch;pow@@GLIBC_2.29 33787548
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;[libgomp.so.1.0.0];[libgomp.so.1.0.0] 33790512
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 144
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;[libgomp.so.1.0.0];[libgomp.so.1.0.0];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 288
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::generate_batch;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 6771428
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp 30960092
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set 100942383
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task 6804856242
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;gpu_rta::rta_task;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33797185
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 31040883
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_batch_openmp;gpu_rta::rta_set;operator new;__libc_malloc2;_int_malloc;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33922769
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;GOMP_parallel;gpu_rta::rta_set 31759275
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[libgomp.so.1.0.0];[libgomp.so.1.0.0] 101345996
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown] 33912612
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown] 33898322
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown] 5458522
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown];[unknown] 33922841
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 5933779
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33899113
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 33905927
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 67835439
+phase10_openmp_;_start;__libc_start_main@@GLIBC_2.34;call_init;__libc_start_call_main;main;gpu_rta::rta_batch_openmp;operator new;__libc_malloc2;_int_malloc;sysmalloc;sysmalloc_mmap;mmap;__GI___mmap64;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 24931

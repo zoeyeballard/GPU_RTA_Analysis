@@ -1,0 +1,1 @@
+/usr/bin/g++-13 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -O3 -DNDEBUG -O3 -march=native -Wl,--dependency-file=CMakeFiles/rta_cpu.dir/link.d CMakeFiles/rta_cpu.dir/src/cpu/rta_cli.cpp.o -o rta_cpu  libgpu_rta_cpu.a libgpu_rta_common.a -lstdc++ /usr/lib/gcc/x86_64-linux-gnu/13/libgomp.so /usr/lib/x86_64-linux-gnu/libpthread.a

@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_cuda.a CMakeFiles/gpu_rta_cuda.dir/src/cuda/rta_cuda.cu.o CMakeFiles/gpu_rta_cuda.dir/src/cuda/rta_gpu_session.cu.o
+/usr/bin/ranlib libgpu_rta_cuda.a

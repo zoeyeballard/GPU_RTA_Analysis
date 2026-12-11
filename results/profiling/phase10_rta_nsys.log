@@ -1,0 +1,33 @@
+WARNING: CPU context switch tracing not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+Finished RTA mapping n=4 U=0.5
+Finished RTA mapping n=4 U=0.8
+Finished RTA mapping n=4 U=1
+Finished RTA mapping n=8 U=0.5
+Finished RTA mapping n=8 U=0.8
+Finished RTA mapping n=8 U=1
+Finished RTA mapping n=16 U=0.5
+Finished RTA mapping n=16 U=0.8
+Finished RTA mapping n=16 U=1
+Finished RTA mapping n=32 U=0.5
+Finished RTA mapping n=32 U=0.8
+Finished RTA mapping n=32 U=1
+Importer error status: The importer binary and its dependencies were not found.
+Unable to retrieve the importer version: skipping importation of the QDSTRM file.
+Generating '/tmp/nsys-report-9a72.qdstrm'
+Generated:
+    /home/zballard/GPU_RTA_Analysis/results/profiling/phase10_rta_nsys.qdstrm
+Processing [0%                                                                 ]Processing [==7%                                                               ]Processing [======14%                                                          ]Processing [=======15%                                                         ]Processing [=========================================================91%       ]Processing [==========================================================92%      ]Processing [===============================================================100%]
+Saved report file to "/home/zballard/GPU_RTA_Analysis/results/profiling/phase10_rta_nsys.nsys-rep"
+Generating SQLite file results/profiling/phase10_rta_nsys.sqlite from results/profiling/phase10_rta_nsys.nsys-rep
+Processing [results/profiling/phase10_rta_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_gpu_trace.py] to [results/profiling/phase10_rta_nsys_cuda_gpu_trace.csv]... PROCESSED
+
+Processing [results/profiling/phase10_rta_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_gpu_kern_sum.py] to [results/profiling/phase10_rta_nsys_cuda_gpu_kern_sum.csv]... PROCESSED
+
+Processing [results/profiling/phase10_rta_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_gpu_mem_time_sum.py] to [results/profiling/phase10_rta_nsys_cuda_gpu_mem_time_sum.csv]... PROCESSED
+
+Processing [results/profiling/phase10_rta_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_api_sum.py] to [results/profiling/phase10_rta_nsys_cuda_api_sum.csv]... PROCESSED
+
+Processing [results/profiling/phase10_rta_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/nvtx_pushpop_trace.py] to [results/profiling/phase10_rta_nsys_nvtx_pushpop_trace.csv]... PROCESSED
+

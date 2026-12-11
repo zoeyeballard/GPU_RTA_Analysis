@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_sim_openmp.a CMakeFiles/gpu_rta_sim_openmp.dir/src/sim/simulator_openmp.cpp.o
+/usr/bin/ranlib libgpu_rta_sim_openmp.a

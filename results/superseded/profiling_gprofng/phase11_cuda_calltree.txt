@@ -1,0 +1,134 @@
+Experiment: /tmp/gpu-rta-gprofng-av7dos7k/cuda.er
+No errors
+*** Collector Warning: Collection interval timer period was changed (10000 -> 0); profile data may be unreliable
+Archive command ` /usr/bin/gprofng-archive -n -a on --outfile /tmp/gpu-rta-gprofng-av7dos7k/cuda.er/archive.log /tmp/gpu-rta-gprofng-av7dos7k/cuda.er'
+
+Target command (64-bit): '/home/zballard/GPU_RTA_Analysis/build/phase11_rta_profile --implementation cuda --sets 200000 --tasks 16 --repeats 20 --utilization 0.8'
+Process pid 655425, ppid 655366, pgrp 655366, sid 655366
+Current working directory: /home/zballard/GPU_RTA_Analysis
+Collector version: `2.46'; experiment version 12.4 (64-bit)
+Host `home-cust-ubuntu-01', OS `Linux 7.0.0-48-generic', page size 4096, architecture `x86_64'
+  12 CPUs, with clocks ranging from 1931 to 3508 MHz.; max of 3508 MHz. assumed
+  Memory: 7939129 pages @  4096 = 31012 MB.
+Data collection parameters:
+  Clock-profiling, interval = 10000 microsecs.
+  Periodic sampling, 1 secs.
+  Follow descendant processes from: fork|exec|combo
+
+Experiment started Fri Dec 11 03:07:17 2026
+
+Experiment Ended: 2.919162165
+Data Collection Duration: 2.919162165
+Functions Call Tree. Metric: Attributed Total CPU Time
+
+Attr. Total    Name
+CPU
+ sec.      %
+0.730 100.00   +-<Total>
+0.360  49.32     +-gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&) [clone ._omp_fn.0]
+0.050   6.85     |  +-operator new(unsigned long)
+0.050   6.85     |  |  +-<static>@0xb1cdb (<libc.so.6>)
+0.040   5.48     |  |    +-<static>@0xb1cdb (<libc.so.6>)
+0.030   4.11     |  |      +-mprotect
+0.050   6.85     |  +-pow
+0.040   5.48     |  |  +-<static>@0x98e81 (<libm.so.6>)
+0.030   4.11     |  +-exp
+0.020   2.74     |  |  +-<static>@0x98e81 (<libm.so.6>)
+0.030   4.11     |  +-void std::__insertion_sort<__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}> >(__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}>) [clone .isra.0]
+0.020   2.74     |  +-<static>@0x98e81 (<libm.so.6>)
+0.010   1.37     |  +-<static>@0x3670 (<phase11_rta_profile>)
+0.010   1.37     |  +-log
+0.010   1.37     |  +-lround
+0.010   1.37     |  +-round
+0.290  39.73     +-<static>@0x2a575 (<libc.so.6>)
+0.290  39.73     |  +-main
+0.250  34.25     |    +-gpu_rta::rta_batch_cuda(gpu_rta::Batch const&, int, bool)
+0.060   8.22     |    |  +-<static>@0x1971b0 (<libc.so.6>)
+0.040   5.48     |    |  +-operator new(unsigned long)
+0.040   5.48     |    |  |  +-<static>@0xb1cdb (<libc.so.6>)
+0.030   4.11     |    |  |    +-<static>@0xb1cdb (<libc.so.6>)
+0.020   2.74     |    |  +-cudaEventSynchronize
+0.020   2.74     |    |  |  +-<static>@0xfd40 (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |    +-cuEventSynchronize
+0.020   2.74     |    |  |      +-<static>@0x342be6 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |        +-<static>@0x164dc0 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |          +-<static>@0x245fce (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |            +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |              +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                  +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                    +-<static>@0x206810 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                      +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  +-cudaMalloc
+0.020   2.74     |    |  |  +-<static>@0xfd40 (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |    +-<static>@0x242ba (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |      +-<static>@0x242ba (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |        +-<static>@0x242ba (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |          +-<static>@0x242ba (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |            +-<static>@0x242ba (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |              +-cuDevicePrimaryCtxRetain
+0.020   2.74     |    |  |                +-<static>@0x3171a6 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                  +-<static>@0x245fce (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                    +-<static>@0x245fce (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                      +-<static>@0x245fce (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                        +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          +-<static>@0x206810 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          |  +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          |    +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          |      +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          |        +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          |          +-<static>@0x206810 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          |            +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                            +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                              +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                                +-ioctl
+0.020   2.74     |    |  +-cudaMemcpy
+0.020   2.74     |    |  |  +-<static>@0xfd40 (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |    +-<static>@0x242ba (<libcudart.so.12.4.127>)
+0.020   2.74     |    |  |      +-cuMemcpyHtoD_v2
+0.020   2.74     |    |  |        +-<static>@0x369a06 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |          +-<static>@0x164dc0 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |            +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |              +-<static>@0x1d0fc6 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                  +-<static>@0x245fce (<libcuda.so.595.112.07>)
+0.020   2.74     |    |  |                    +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                      +-<static>@0x2f9aa6 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                      |  +-clock_gettime
+0.010   1.37     |    |  |                      |    +-<static>@0x7f6172cef8c0 ([vdso])
+0.010   1.37     |    |  |                      +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                        +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                          +-<static>@0x2235f0 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                            +-<static>@0x206810 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  |                              +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |  +-<static>@0xb1cdb (<libc.so.6>)
+0.010   1.37     |    |  |  +-munmap
+0.010   1.37     |    |  +-cudaHostUnregister
+0.010   1.37     |    |    +-<static>@0xfd40 (<libcudart.so.12.4.127>)
+0.010   1.37     |    |      +-cuMemHostUnregister
+0.010   1.37     |    |        +-<static>@0x3171a6 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |          +-<static>@0x164dc0 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |            +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |              +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                  +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                    +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                      +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                        +-<static>@0x245fce (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                          +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                            +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                              +-<static>@0x397896 (<libcuda.so.595.112.07>)
+0.010   1.37     |    |                                +-ioctl
+0.030   4.11     |    +-<static>@0xb1cdb (<libc.so.6>)
+0.030   4.11     |    |  +-<static>@0xb1cdb (<libc.so.6>)
+0.030   4.11     |    |    +-__default_morecore
+0.030   4.11     |    |      +-sbrk
+0.030   4.11     |    |        +-brk
+0.010   1.37     |    +-free
+0.070   9.59     +-<static>@0x98e81 (<libm.so.6>)
+0.010   1.37     +-<static>@0xa38ca (<libc.so.6>)
+0.010   1.37       +-<static>@0x5677c (<libgp-collector.so>)
+0.010   1.37         +-<static>@0x23969 (<libgomp.so.1.0.0>)
+0.010   1.37           +-gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&) [clone ._omp_fn.0]
+0.010   1.37             +-free

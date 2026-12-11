@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_hybrid.a CMakeFiles/gpu_rta_hybrid.dir/src/hybrid/rta_hybrid.cpp.o
+/usr/bin/ranlib libgpu_rta_hybrid.a

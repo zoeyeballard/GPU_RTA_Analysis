@@ -1,0 +1,23 @@
+WARNING: CPU context switch tracing not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+1000000 sets, cpu_fraction 0: wall 8e+01 ms (cpu 0, gpu 7e+01), checksum true
+1000000 sets, cpu_fraction 0.1: wall 1e+02 ms (cpu 8e+01, gpu 8e+01), checksum true
+Importer error status: The importer binary and its dependencies were not found.
+Unable to retrieve the importer version: skipping importation of the QDSTRM file.
+Generating '/tmp/nsys-report-85d0.qdstrm'
+Generated:
+    /home/zballard/GPU_RTA_Analysis/results/profiling/phase10_hybrid_nsys.qdstrm
+Processing [0%                                                                 ]Processing [=======16%                                                         ]Processing [=================31%                                               ]Processing [=======================================================88%         ]Processing [========================================================89%        ]Processing [===============================================================100%]
+Saved report file to "/home/zballard/GPU_RTA_Analysis/results/profiling/phase10_hybrid_nsys.nsys-rep"
+Generating SQLite file results/profiling/phase10_hybrid_nsys.sqlite from results/profiling/phase10_hybrid_nsys.nsys-rep
+Processing [results/profiling/phase10_hybrid_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_gpu_trace.py] to [results/profiling/phase10_hybrid_nsys_cuda_gpu_trace.csv]... PROCESSED
+
+Processing [results/profiling/phase10_hybrid_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_gpu_kern_sum.py] to [results/profiling/phase10_hybrid_nsys_cuda_gpu_kern_sum.csv]... PROCESSED
+
+Processing [results/profiling/phase10_hybrid_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_gpu_mem_time_sum.py] to [results/profiling/phase10_hybrid_nsys_cuda_gpu_mem_time_sum.csv]... PROCESSED
+
+Processing [results/profiling/phase10_hybrid_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/cuda_api_sum.py] to [results/profiling/phase10_hybrid_nsys_cuda_api_sum.csv]... PROCESSED
+
+Processing [results/profiling/phase10_hybrid_nsys.sqlite] with [/usr/lib/x86_64-linux-gnu/nsight-systems/target-linux-x64/reports/nvtx_pushpop_trace.py] to [results/profiling/phase10_hybrid_nsys_nvtx_pushpop_trace.csv]... PROCESSED
+

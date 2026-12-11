@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgpu_rta_cpu.a CMakeFiles/gpu_rta_cpu.dir/src/cpu/rta.cpp.o CMakeFiles/gpu_rta_cpu.dir/src/cpu/rta_openmp.cpp.o
+/usr/bin/ranlib libgpu_rta_cpu.a

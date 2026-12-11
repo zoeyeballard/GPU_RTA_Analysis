@@ -1,0 +1,71 @@
+Experiment: /tmp/gpu-rta-gprofng-av7dos7k/openmp.er
+No errors
+*** Collector Warning: Collection interval timer period was changed (10000 -> 0); profile data may be unreliable
+Archive command ` /usr/bin/gprofng-archive -n -a on --outfile /tmp/gpu-rta-gprofng-av7dos7k/openmp.er/archive.log /tmp/gpu-rta-gprofng-av7dos7k/openmp.er'
+
+Target command (64-bit): '/home/zballard/GPU_RTA_Analysis/build/phase11_rta_profile --implementation openmp --sets 200000 --tasks 16 --repeats 60 --utilization 0.8'
+Process pid 655390, ppid 655366, pgrp 655366, sid 655366
+Current working directory: /home/zballard/GPU_RTA_Analysis
+Collector version: `2.46'; experiment version 12.4 (64-bit)
+Host `home-cust-ubuntu-01', OS `Linux 7.0.0-48-generic', page size 4096, architecture `x86_64'
+  12 CPUs, with clocks ranging from 1866 to 3360 MHz.; max of 3360 MHz. assumed
+  Memory: 7939129 pages @  4096 = 31012 MB.
+Data collection parameters:
+  Clock-profiling, interval = 10000 microsecs.
+  Periodic sampling, 1 secs.
+  Follow descendant processes from: fork|exec|combo
+
+Experiment started Fri Dec 11 03:07:11 2026
+
+Experiment Ended: 6.003934325
+Data Collection Duration: 6.003934325
+Functions Call Tree. Metric: Attributed Total CPU Time
+
+Attr. Total     Name
+CPU
+  sec.      %
+64.560 100.00   +-<Total>
+62.920  97.46     +-<static>@0xa38ca (<libc.so.6>)
+62.920  97.46     |  +-<static>@0x5677c (<libgp-collector.so>)
+62.920  97.46     |    +-<static>@0x23969 (<libgomp.so.1.0.0>)
+57.910  89.70     |      +-gpu_rta::rta_batch_openmp(gpu_rta::Batch const&, gpu_rta::OpenMpSchedule) [clone ._omp_fn.0]
+57.820  89.56     |      |  +-gpu_rta::rta_set(gpu_rta::TaskSet const&)
+56.840  88.04     |      |    +-gpu_rta::rta_task(std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > const&, unsigned int)
+ 0.420   0.65     |      |    +-operator new(unsigned long)
+ 0.280   0.43     |      |    |  +-<static>@0xb1cdb (<libc.so.6>)
+ 0.210   0.33     |      |    |  |  +-<static>@0xb1cdb (<libc.so.6>)
+ 0.030   0.05     |      |    |  |    +-mprotect
+ 0.100   0.15     |      |    |  +-malloc
+ 0.010   0.02     |      |    +-<static>@0xa7310 (<libstdc++.so.6.0.35>)
+ 4.990   7.73     |      +-<static>@0x267f7 (<libgomp.so.1.0.0>)
+ 0.020   0.03     |      +-gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&) [clone ._omp_fn.0]
+ 1.120   1.73     +-gpu_rta::rta_task(std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > const&, unsigned int)
+ 0.320   0.50     +-gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&) [clone ._omp_fn.0]
+ 0.080   0.12     |  +-void std::__insertion_sort<__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}> >(__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}>) [clone .isra.0]
+ 0.030   0.05     |  +-exp
+ 0.030   0.05     |  |  +-<static>@0x98e81 (<libm.so.6>)
+ 0.030   0.05     |  +-operator new(unsigned long)
+ 0.030   0.05     |  |  +-<static>@0xb1cdb (<libc.so.6>)
+ 0.030   0.05     |  |    +-<static>@0xb1cdb (<libc.so.6>)
+ 0.020   0.03     |  |      +-mprotect
+ 0.030   0.05     |  +-pow
+ 0.020   0.03     |  |  +-<static>@0x98e81 (<libm.so.6>)
+ 0.010   0.02     |  +-<static>@0x1971b0 (<libc.so.6>)
+ 0.010   0.02     |  +-<static>@0x3670 (<phase11_rta_profile>)
+ 0.010   0.02     |  +-lround
+ 0.080   0.12     +-<static>@0x98e81 (<libm.so.6>)
+ 0.070   0.11     +-<static>@0x2a575 (<libc.so.6>)
+ 0.070   0.11     |  +-main
+ 0.050   0.08     |    +-gpu_rta::rta_batch_openmp(gpu_rta::Batch const&, gpu_rta::OpenMpSchedule)
+ 0.020   0.03     |    |  +-<static>@0x23969 (<libgomp.so.1.0.0>)
+ 0.020   0.03     |    |  |  +-<static>@0x267f7 (<libgomp.so.1.0.0>)
+ 0.020   0.03     |    |  +-GOMP_parallel
+ 0.020   0.03     |    |    +-gpu_rta::rta_batch_openmp(gpu_rta::Batch const&, gpu_rta::OpenMpSchedule) [clone ._omp_fn.0]
+ 0.020   0.03     |    |      +-gpu_rta::rta_set(gpu_rta::TaskSet const&)
+ 0.020   0.03     |    |        +-gpu_rta::rta_task(std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > const&, unsigned int)
+ 0.020   0.03     |    +-std::vector<gpu_rta::RtaSetResult, std::allocator<gpu_rta::RtaSetResult> >::~vector()
+ 0.010   0.02     |      +-<static>@0xb1cdb (<libc.so.6>)
+ 0.010   0.02     |        +-<static>@0xb1cdb (<libc.so.6>)
+ 0.030   0.05     +-operator new(unsigned long)
+ 0.010   0.02     +-<static>@0x3670 (<phase11_rta_profile>)
+ 0.010   0.02     +-void std::__insertion_sort<__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}> >(__gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__normal_iterator<gpu_rta::Task*, std::vector<gpu_rta::Task, std::allocator<gpu_rta::Task> > >, __gnu_cxx::__ops::_Iter_comp_iter<gpu_rta::generate_batch(gpu_rta::GeneratorConfig const&)::{lambda(gpu_rta::Task const&, gpu_rta::Task const&)#1}>) [clone .isra.0]
