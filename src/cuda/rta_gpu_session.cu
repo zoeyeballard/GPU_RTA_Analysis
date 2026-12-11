@@ -73,6 +73,8 @@ CudaRtaStreamSession::CudaRtaStreamSession(std::uint32_t max_sets, bool full,
     s.block_size = block_size;
     s.subchunks = subchunks;
     s.streams.resize(streams);
+    // Non-blocking streams allow separate copies/kernels to be scheduled
+    // concurrently instead of silently joining the GPU's default stream.
     for (cudaStream_t& stream : s.streams) {
         CUDA_SESSION_CHECK(
             cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
@@ -134,6 +136,8 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
     }
     const std::uint32_t pieces = std::min(s.subchunks, total);
     const std::uint32_t piece_size = (total + pieces - 1) / pieces;
+    // A sub-chunk is a small batch. Multiple sub-chunks can be in flight:
+    // one packing on the CPU while earlier sub-chunks copy or execute.
     std::vector<std::uint32_t> piece_begin, piece_count;
 
     for (std::uint32_t k = 0; k * piece_size < total; ++k) {
@@ -148,6 +152,8 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
         rows = std::min(rows, MAX_TASKS);
         nvtxRangePushA("pack_subchunk");
         const std::size_t base = static_cast<std::size_t>(lo) * MAX_TASKS;
+        // Reuse the session's pinned host staging buffers, then pack this
+        // sub-chunk as task-major so the existing CUDA kernel can find set j.
         // Pack task-major with stride `count`; only `rows` rows are used.
         for (std::uint32_t j = 0; j < count; ++j) {
             const TaskSet& set = batch.sets[begin + lo + j];
@@ -169,6 +175,8 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
             static_cast<std::size_t>(rows) * count * sizeof(std::uint32_t);
         const std::size_t set_bytes = count * sizeof(std::uint32_t);
         CUDA_SESSION_CHECK(cudaEventRecord(ev[0], stream));
+        // Async copies are submitted to this sub-chunk's stream. They do not
+        // wait for the host packing/copy calls to complete unless synchronized.
         CUDA_SESSION_CHECK(cudaMemcpyAsync(s.d_C + base, s.h_C + base,
                                            row_bytes, cudaMemcpyHostToDevice,
                                            stream));
@@ -210,6 +218,8 @@ CudaStreamTiming CudaRtaStreamSession::run(const Batch& batch,
     }
 
     nvtxRangePushA("sync_unpack");
+    // Synchronize streams first, then read pinned host results. Copy back
+    // happens into pinned memory, avoiding a second pageable-memory step.
     for (cudaStream_t stream : s.streams) {
         CUDA_SESSION_CHECK(cudaStreamSynchronize(stream));
     }

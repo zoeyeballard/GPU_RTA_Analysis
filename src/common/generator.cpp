@@ -76,6 +76,8 @@ Batch generate_batch(const GeneratorConfig& config) {
     batch.actual_utilization.assign(config.num_sets, 0.0);
     batch.sets.resize(config.num_sets);
 
+    // The sets are independent: OpenMP gives each thread its own set index
+    // and writes utilization/tasks only into that set's vector.
 #pragma omp parallel for schedule(static)
     for (std::int64_t signed_set = 0;
          signed_set < static_cast<std::int64_t>(config.num_sets); ++signed_set) {

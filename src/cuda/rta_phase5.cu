@@ -37,6 +37,7 @@ __global__ void rta_warp_per_set_kernel(
     std::uint32_t* schedulable, std::uint32_t* first_failing,
     std::uint32_t* total_iterations,
     std::uint32_t* full_R, std::uint32_t* full_iterations) {
+    // Divide all threads by 32: each warp owns exactly one task set.
     const std::uint32_t warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32;
     if (warp >= num_sets) {
         return;
@@ -51,6 +52,8 @@ __global__ void rta_warp_per_set_kernel(
     std::uint32_t iterations = 0;
     std::uint32_t task_failed = 0;
     if (lane < count) {
+        // lane i analyzes task i. This trades a serial task loop for 32
+        // cooperating lanes and is why the block size must be a warp multiple.
         const std::size_t at =
             static_cast<std::size_t>(set) * MAX_TASKS + lane;
         response = C[at];
@@ -87,10 +90,12 @@ __global__ void rta_warp_per_set_kernel(
     }
 
     const std::uint32_t active_mask = __ballot_sync(0xffffffff, lane < count);
+    // __ballot_sync builds a 32-bit mask; a set bit means that lane has a task.
     const std::uint32_t failed_mask =
         __ballot_sync(active_mask, task_failed != 0);
 
     if (lane == 0) {
+        // Lane 0 is responsible for writing set-wide outputs.
         schedulable[set] = failed_mask == 0 ? 1 : 0;
         if (failed_mask == 0) {
             first_failing[set] = INVALID_TASK;
@@ -105,6 +110,8 @@ __global__ void rta_warp_per_set_kernel(
     }
 
     for (int offset = 16; offset > 0; offset >>= 1) {
+        // Shuffle-based reduction: lanes exchange iteration counts pairwise,
+        // halving the work until lane 0 has the sum.
         iterations += __shfl_down_sync(active_mask, iterations, offset);
     }
     if (lane == 0) {
@@ -204,6 +211,8 @@ RtaPhase5Result rta_batch_phase5(const Batch& batch,
 
     cudaStream_t streams_array[2] = {};
     if (streams) {
+        // The two streams divide the set-major buffers into two ranges.
+        // Async copies and kernels in each stream can overlap across ranges.
         CUDA_CHECK5(cudaStreamCreate(&streams_array[0]));
         CUDA_CHECK5(cudaStreamCreate(&streams_array[1]));
     }

@@ -182,6 +182,7 @@ TrialResult simulate_trial(const TaskSet& set,
                            const SimulationConfig& config,
                            const QuantileTable& table,
                            std::uint32_t horizon) {
+    // 1. Initialize private per-trial state.
     TrialResult result;
     std::array<std::uint32_t, MAX_TASKS> remaining{};
     std::array<std::uint32_t, MAX_TASKS> next_release{};
@@ -200,6 +201,7 @@ TrialResult simulate_trial(const TaskSet& set,
     std::uint32_t job_id[MAX_TASKS] = {};
 
     for (;;) {
+        // 2. Advance the running job by the elapsed event-time interval.
         ++result.event_count;
 
         if (running != INVALID_TASK && time > previous_time) {
@@ -226,6 +228,7 @@ TrialResult simulate_trial(const TaskSet& set,
 
         const std::uint32_t deadline_event =
             earliest_deadline(remaining, deadline, set.tasks.size());
+        // 3. Before accepting releases, remove jobs that have reached deadline.
         if (deadline_event <= time) {
             for (std::uint32_t i = 0; i < set.tasks.size(); ++i) {
                 if (remaining[i] != 0 && deadline[i] <= time) {
@@ -242,6 +245,7 @@ TrialResult simulate_trial(const TaskSet& set,
 
         for (std::uint32_t i = 0; i < set.tasks.size(); ++i) {
             while (next_release[i] <= time && next_release[i] < horizon) {
+                // 4. Release due jobs and draw an execution time if stochastic.
                 ++result.total_jobs;
                 std::uint32_t actual = set.tasks[i].C;
                 if (config.mode == ExecutionMode::Stochastic) {
@@ -273,6 +277,7 @@ TrialResult simulate_trial(const TaskSet& set,
         }
 
         running = highest_ready(remaining, set.tasks.size());
+        // 5. Choose the highest-priority ready job; here task index 0 wins.
         if (running != INVALID_TASK) {
             running_completion = time + remaining[running];
         } else {
@@ -284,6 +289,7 @@ TrialResult simulate_trial(const TaskSet& set,
         }
 
         std::uint32_t next = horizon;
+        // 6. Jump to the next relevant event instead of ticking each time unit.
         for (std::uint32_t i = 0; i < set.tasks.size(); ++i) {
             if (next_release[i] < next) {
                 next = next_release[i];

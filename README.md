@@ -23,6 +23,56 @@ Where things are:
   latency data, and figures awaiting matplotlib. It includes the commands
   to unblock each item.
 
+## Code walkthrough
+
+Start here if you are new to the repository:
+
+1. **What a task and task set look like:** [src/common/task_types.hpp](src/common/task_types.hpp)
+   defines `Task`, `TaskSet`, and `Batch`. The `to_task_major` and
+   `to_set_major` helpers flatten arrays of task sets for GPU kernels.
+2. **The serial algorithm:** [src/cpu/rta.cpp](src/cpu/rta.cpp) is the clearest
+   implementation of fixed-point response-time analysis. Read `rta_task`
+   first, then `rta_set`, then `rta_batch`.
+3. **The CPU parallel version:** [src/cpu/rta_openmp.cpp](src/cpu/rta_openmp.cpp)
+   and [src/sim/simulator_openmp.cpp](src/sim/simulator_openmp.cpp) show
+   OpenMP's `parallel for`. One set or one simulation is assigned to each
+   OpenMP iteration.
+4. **The first CUDA RTA mapping:** [src/cuda/rta_cuda.cu](src/cuda/rta_cuda.cu)
+   shows the thread-per-set approach. A CUDA thread calculates one complete
+   task set; `blockIdx.x`, `blockDim.x`, and `threadIdx.x` turn a thread
+   number into a set number.
+5. **The warp mapping:** [src/cuda/rta_phase5.cu](src/cuda/rta_phase5.cu) puts
+   one task on each lane of a warp (32 threads) for each task set. Ballot
+   masks record failures and shuffles add the task iteration counts.
+6. **Overlapping CUDA work:** [src/cuda/rta_gpu_session.cu](src/cuda/rta_gpu_session.cu)
+   uses pinned host memory, CUDA streams, asynchronous copies, sub-chunks,
+   and events. It is the most explicit example of hiding data-transfer cost.
+7. **Overlapping CPU and GPU work:** [src/hybrid/rta_hybrid.cpp](src/hybrid/rta_hybrid.cpp)
+   divides a batch, runs OpenMP on a CPU share, and starts the CUDA session
+   on another C++ thread.
+8. **The simulator:** [src/sim/simulator.cpp](src/sim/simulator.cpp) is the
+   serial event simulation. [src/cuda/simulator_cuda.cu](src/cuda/simulator_cuda.cu)
+   has thread-per-trial and warp-per-set GPU variants.
+9. **The reduction:** [src/cuda/trial_reduction.cu](src/cuda/trial_reduction.cu)
+   compares a hand-written CUDA reduction with CUB segmented reduction.
+
+### CUDA vocabulary used here
+
+- **Host**: the CPU and normal C++ memory.
+- **Device**: the GPU and GPU memory.
+- **Block**: a group of threads that execute together.
+- **Warp**: 32 threads within a block that execute in lockstep.
+- **Grid**: all blocks launched for a kernel.
+- **`blockIdx.x`, `blockDim.x`, `threadIdx.x`**: map a CUDA thread to an array
+  index. The usual formula is
+  `index = blockIdx.x * blockDim.x + threadIdx.x`.
+- **Stream**: an ordered queue of copies and kernel work on the GPU.
+  Operations in different streams may overlap.
+- **Pinned host memory**: page-locked CPU memory that allows faster and
+  asynchronous host/device copies.
+- **CUB**: NVIDIA's CUDA primitives library; here it performs segmented
+  reductions over the trial results.
+
 Phase 11 plot scripts read CSVs from `results/` and write figures to
 `results/figures/`. Install the plotting dependency from
 `requirements-plotting.txt` in a Python environment with pip, then run:

@@ -6,6 +6,8 @@
 namespace gpu_rta {
 
 RtaTaskResult rta_task(const std::vector<Task>& tasks, std::uint32_t task_index) {
+    // Fixed-point RTA starts with the task's own execution time. It then
+    // repeatedly adds higher-priority interference until the answer repeats.
     if (task_index >= tasks.size() || task_index >= MAX_TASKS) {
         throw std::invalid_argument("invalid task index");
     }
@@ -16,7 +18,10 @@ RtaTaskResult rta_task(const std::vector<Task>& tasks, std::uint32_t task_index)
 
     for (;;) {
         std::uint64_t next = task.C;
+        // Tasks j = 0..task_index-1 are the higher-priority tasks.
         for (std::uint32_t j = 0; j < task_index; ++j) {
+            // ceil(response_time / period) counts jobs of this higher-priority
+            // task that can interfere during the current response-time window.
             const std::uint64_t ceil_interference =
                 (static_cast<std::uint64_t>(response) + tasks[j].T - 1) /
                 tasks[j].T;
@@ -40,6 +45,8 @@ RtaTaskResult rta_task(const std::vector<Task>& tasks, std::uint32_t task_index)
             return result;
         }
         if (static_cast<std::uint32_t>(next) == response) {
+            // The fixed-point equation stopped changing, so this is the
+            // schedulability answer for this task.
             RtaTaskResult result;
             result.response_time = response;
             result.iterations = iterations;

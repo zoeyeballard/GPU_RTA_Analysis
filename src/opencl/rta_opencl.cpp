@@ -31,6 +31,8 @@ __kernel void rta_thread_per_set(
     __global uint* first_failing, __global uint* total_iterations,
     __global uint* full_R, __global uint* full_iterations,
     __global uint* overflow, const uint full) {
+    // OpenCL get_global_id(0) is the same idea as CUDA threadIdx/blockIdx:
+    // each work-item calculates one complete task set.
     const uint set = (uint)get_global_id(0);
     if (set >= num_sets) return;
 

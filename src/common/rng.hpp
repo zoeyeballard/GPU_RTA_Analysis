@@ -19,6 +19,7 @@ GPU_RTA_HD inline std::uint64_t mix64(std::uint64_t x) {
     return x;
 }
 
+// Counter-based RNG: every identity field is hashed into a repeatable key.
 GPU_RTA_HD inline std::uint64_t rng_key(std::uint64_t seed,
                                          std::uint32_t set_id,
                                          std::uint32_t trial_id,

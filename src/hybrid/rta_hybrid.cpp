@@ -30,6 +30,7 @@ void rta_range_openmp(const Batch& batch, std::uint32_t begin,
                       std::uint32_t end, int threads, bool full,
                       RtaCompactResults& out) {
 #pragma omp parallel for schedule(static) num_threads(threads)
+    // OpenMP gives a disjoint range of set indices to CPU threads.
     for (std::int64_t s = begin; s < static_cast<std::int64_t>(end); ++s) {
         // Mirrors rta_set(): every task is analyzed; the first failing task
         // is the lowest index whose response exceeds its deadline.
@@ -91,6 +92,7 @@ HybridRtaTiming HybridRtaSession::run(const Batch& batch, double cpu_fraction,
     timing.cpu_sets = cpu_share(batch.num_sets, cpu_fraction);
     timing.gpu_sets = batch.num_sets - timing.cpu_sets;
     const std::uint32_t split = timing.gpu_sets;
+    // GPU sets occupy [0, split). CPU sets follow at [split, num_sets).
 
     std::exception_ptr gpu_error;
     std::thread gpu_thread;
@@ -108,6 +110,8 @@ HybridRtaTiming HybridRtaSession::run(const Batch& batch, double cpu_fraction,
         });
     }
     if (timing.cpu_sets != 0) {
+        // This call runs on the main C++ thread while the GPU thread is
+        // independently driving CUDA, so CPU and GPU shares overlap.
         nvtxRangePushA("cpu_share");
         const auto cpu_start = Clock::now();
         rta_range_openmp(batch, split, batch.num_sets, config_.cpu_threads,

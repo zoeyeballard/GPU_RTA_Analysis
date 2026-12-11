@@ -9,6 +9,8 @@ std::vector<SetSimulationResult> simulate_batch_openmp(
     const SimulationConfig& config,
     const QuantileTable& table) {
     std::vector<SetSimulationResult> output(batch.num_sets);
+    // Independent task sets are the natural OpenMP unit of work. Each thread
+    // runs simulate_set for one set and writes only that set's result slot.
 #pragma omp parallel for schedule(static)
     for (std::int64_t signed_set = 0;
          signed_set < static_cast<std::int64_t>(batch.num_sets);

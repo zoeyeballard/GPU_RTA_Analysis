@@ -30,6 +30,7 @@ __global__ void rta_thread_per_set_kernel(
     std::uint32_t num_sets, std::uint32_t* schedulable,
     std::uint32_t* first_failing, std::uint32_t* total_iterations,
     std::uint32_t* full_R, std::uint32_t* full_iterations) {
+    // 1D grid: each CUDA thread owns one set.
     const std::uint32_t set = blockIdx.x * blockDim.x + threadIdx.x;
     if (set >= num_sets) {
         return;
@@ -41,6 +42,8 @@ __global__ void rta_thread_per_set_kernel(
     std::uint32_t iterations_total = 0;
 
     for (std::uint32_t i = 0; i < count && i < MAX_TASKS; ++i) {
+        // Task-major layout means task i for set s is at i*num_sets+s.
+        // This keeps the fixed-point loop identical to the CPU implementation.
         const std::size_t at = static_cast<std::size_t>(i) * num_sets + set;
         const std::uint32_t Ci = C[at];
         const std::uint32_t Di = D[at];
@@ -50,6 +53,7 @@ __global__ void rta_thread_per_set_kernel(
 
         for (;;) {
             std::uint64_t next = Ci;
+            // Add interference from all earlier (higher-priority) tasks.
             for (std::uint32_t j = 0; j < i; ++j) {
                 const std::size_t lower =
                     static_cast<std::size_t>(j) * num_sets + set;
@@ -100,6 +104,8 @@ void launch_rta_thread_per_set(
     if (num_sets == 0) {
         return;
     }
+    // Round up rather than truncate, then launch enough blocks to cover
+    // every set. Threads with set >= num_sets leave through the guard above.
     const std::uint32_t blocks =
         (num_sets + static_cast<std::uint32_t>(block_size) - 1) /
         static_cast<std::uint32_t>(block_size);
@@ -120,6 +126,8 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
     }
 
     TaskMajorSoA layout = to_task_major(batch);
+    // The GPU's code is vectorized by set, so allocate one C/T/D value for
+    // every (task, set) slot plus small arrays for set-level results.
     const std::size_t elements =
         static_cast<std::size_t>(MAX_TASKS) * batch.num_sets;
 
@@ -191,6 +199,7 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
     CUDA_CHECK(cudaEventCreate(&d2h_stop));
 
     CUDA_CHECK(cudaEventRecord(h2d_start));
+    // Copy the packed inputs from pinned/normal host memory to GPU memory.
     CUDA_CHECK(cudaMemcpy(d_C, layout.C.data(),
                           elements * sizeof(std::uint32_t),
                           cudaMemcpyHostToDevice));
@@ -209,6 +218,8 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
     const int blocks =
         (static_cast<int>(batch.num_sets) + block_size - 1) / block_size;
     CUDA_CHECK(cudaEventRecord(kernel_start));
+    // <<<blocks, block_size>>> asks the GPU runtime to create blocks of
+    // threads; the kernel internally maps each thread to a set.
     rta_thread_per_set_kernel<<<blocks, block_size>>>(
         d_C, d_T, d_D, d_n, batch.num_sets, d_sched, d_fail, d_iters,
         full ? d_full_R : nullptr, full ? d_full_iters : nullptr);
@@ -217,6 +228,7 @@ CudaRtaOutput rta_batch_cuda(const Batch& batch, int block_size, bool full) {
     CUDA_CHECK(cudaEventSynchronize(kernel_stop));
 
     CUDA_CHECK(cudaEventRecord(d2h_start));
+    // Copy compact set-level answers back before unpacking them into C++ types.
     CUDA_CHECK(cudaMemcpy(h_sched.data(), d_sched,
                           batch.num_sets * sizeof(std::uint32_t),
                           cudaMemcpyDeviceToHost));

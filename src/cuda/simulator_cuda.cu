@@ -91,6 +91,9 @@ __device__ void simulate_cuda_trial(
     std::uint32_t& total_jobs,
     std::uint32_t& total_misses,
     std::uint32_t& event_count) {
+    // This is the device-side mirror of the serial event simulation:
+    // arrays track remaining execution, release times, and deadlines locally
+    // because every GPU trial needs its own private state.
     std::uint32_t remaining[MAX_TASKS] = {};
     std::uint32_t next_release[MAX_TASKS] = {};
     std::uint32_t deadline[MAX_TASKS] = {};
@@ -111,12 +114,16 @@ __device__ void simulate_cuda_trial(
 
     for (;;) {
         ++event_count;
+        // Advance remaining time for the currently running task, then expire
+        // jobs whose deadline is at or before the current event time.
 
         if (running != INVALID_TASK && time > previous_time) {
             std::uint32_t elapsed = time - previous_time;
             if (elapsed >= remaining[running]) {
                 remaining[running] = 0;
             } else {
+                // One warp per set means 32 trials share set/task parameters and
+                // split the trial list among the warp's lanes.
                 remaining[running] -= elapsed;
             }
         }
@@ -150,6 +157,8 @@ __device__ void simulate_cuda_trial(
                 ++total_jobs;
                 std::uint32_t actual = C[i];
                 if (mode == 1) {
+                    // Counter-based RNG has a deterministic key for set/trial/
+                    // task/job. Philox supplies an independent GPU RNG stream.
                     const double u = rng_mode == 1
                         ? curand_uniform_double(&philox)
                         : rng_uniform(
@@ -180,6 +189,8 @@ __device__ void simulate_cuda_trial(
         if (time >= horizon) {
             break;
         }
+        // Jump directly to the next release, completion, or deadline instead
+        // of iterating every clock tick. This is a discrete-event simulation.
 
         std::uint32_t next = horizon;
         for (std::uint32_t i = 0; i < n; ++i) {
@@ -219,6 +230,7 @@ __global__ void simulator_thread_trial_kernel(
     std::uint32_t* trial_jobs,
     std::uint32_t* trial_misses,
     std::uint32_t* trial_events) {
+    // Thread-per-trial: a global thread id maps to exactly one (set, trial).
     std::uint32_t id =
         blockIdx.x * blockDim.x + threadIdx.x;
     std::uint32_t count = num_sets * trials;
@@ -270,6 +282,8 @@ __global__ void simulator_warp_set_kernel(
     std::uint32_t* trial_jobs,
     std::uint32_t* trial_misses,
     std::uint32_t* trial_events) {
+    // Warp-per-set: a 32-lane warp owns one set. Each lane handles a strided
+    // subset of that set's trials.
     std::uint32_t id =
         blockIdx.x * blockDim.x + threadIdx.x;
     std::uint32_t warp = id / 32;
@@ -330,6 +344,8 @@ SimulatorCudaOutput simulate_batch_cuda(
         std::exit(1);
     }
     SetMajorSoA layout = to_set_major(batch);
+    // Set-major layout is intentional here: set * MAX_TASKS + task points to
+    // a task's C/T/D values, while trial arrays are set * trials + trial.
     const std::size_t set_elements =
         static_cast<std::size_t>(batch.num_sets) * MAX_TASKS;
     const std::size_t trial_elements =
@@ -376,6 +392,8 @@ SimulatorCudaOutput simulate_batch_cuda(
         permutation[i] = i;
     }
     if (binning != SimulatorCudaBinning::None) {
+        // Optional binning sorts sets by estimated event count before launch.
+        // The permutation lets neighboring warps tend to have similar work.
         std::vector<std::uint32_t> key(batch.num_sets);
         for (std::uint32_t s = 0; s < batch.num_sets; ++s) {
             std::uint32_t max_period = 1;
@@ -430,6 +448,7 @@ SimulatorCudaOutput simulate_batch_cuda(
     CUDA_SIM_CHECK(cudaEventCreate(&d2h_stop));
 
     CUDA_SIM_CHECK(cudaEventRecord(h2d_start));
+    // Copy task parameters, set counts, binning permutation, and quantile table.
     CUDA_SIM_CHECK(cudaMemcpy(d_C, layout.C.data(),
                               set_elements * sizeof(std::uint32_t),
                               cudaMemcpyHostToDevice));
@@ -453,6 +472,8 @@ SimulatorCudaOutput simulate_batch_cuda(
 
     CUDA_SIM_CHECK(cudaEventRecord(kernel_start));
     if (mapping == SimulatorCudaMapping::ThreadPerTrial) {
+        // One thread per trial means many independent threads execute the
+        // complete discrete-event function for separate trials.
         std::uint32_t threads = block_size;
         std::uint32_t blocks =
             (static_cast<std::uint32_t>(trial_elements) + threads - 1) /

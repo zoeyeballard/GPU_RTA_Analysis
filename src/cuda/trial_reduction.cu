@@ -35,6 +35,8 @@ __global__ void reduce_trials_kernel(
     std::uint32_t* set_misses,
     std::uint32_t* set_trials_with_miss,
     std::uint32_t* set_max_events) {
+    // Custom reduction: one thread per set reads all trials for that set
+    // and writes four set-wide aggregates.
     std::uint32_t set = blockIdx.x * blockDim.x + threadIdx.x;
     if (set >= num_sets) {
         return;
@@ -67,6 +69,8 @@ struct TrialAggregate {
 };
 
 struct CombineAggregate {
+    // CUB calls this combine function to sum jobs/misses/counts and maximum
+    // event counts across adjacent trial results.
     __host__ __device__ TrialAggregate operator()(
         const TrialAggregate& a, const TrialAggregate& b) const {
         return {a.jobs + b.jobs,
@@ -87,6 +91,8 @@ struct LoadTrial {
 };
 
 struct SegmentOffset {
+    // A segment is [set*trials, (set+1)*trials), so CUB reduces one set
+    // independently of every other set.
     std::uint32_t trials;
     __host__ __device__ std::uint32_t operator()(std::uint32_t set) const {
         return set * trials;
@@ -138,6 +144,8 @@ cudaError_t cub_reduce(void* d_temp,
                        const TrialReductionBuffers& buffers,
                        std::uint32_t num_sets,
                        std::uint32_t trials) {
+    // Counting iterators turn integer trial/set ids into the values CUB sees;
+    // the combine and scatter stages avoid separate per-field reductions.
     const TrialInput input(
         cub::CountingInputIterator<std::uint32_t>(0),
         LoadTrial{buffers.trial_jobs, buffers.trial_misses,

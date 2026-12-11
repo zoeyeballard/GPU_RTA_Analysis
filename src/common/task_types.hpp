@@ -60,6 +60,9 @@ inline void assert_uint32_sums(const TaskSet& set) {
 }
 
 inline TaskMajorSoA to_task_major(const Batch& batch) {
+    // Task-major layout makes one task index contiguous across set indices:
+    // index = task * num_sets + set. This is useful when a thread-per-set
+    // kernel wants adjacent set values for the same task.
     TaskMajorSoA out;
     out.num_sets = batch.num_sets;
     const std::size_t size = static_cast<std::size_t>(MAX_TASKS) * batch.num_sets;
@@ -82,6 +85,9 @@ inline TaskMajorSoA to_task_major(const Batch& batch) {
 }
 
 inline SetMajorSoA to_set_major(const Batch& batch) {
+    // Set-major layout keeps all tasks for one set contiguous:
+    // index = set * MAX_TASKS + task. Warp and simulation kernels use this
+    // layout because their lanes/threads naturally visit tasks in a set.
     SetMajorSoA out;
     out.num_sets = batch.num_sets;
     const std::size_t size = static_cast<std::size_t>(MAX_TASKS) * batch.num_sets;
